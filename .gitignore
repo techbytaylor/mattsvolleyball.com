@@ -25,7 +25,8 @@ node_modules/
 Thumbs.db
 
 # local AI tool config
-.claude/
+.claude/*
+!.claude/settings.json
 .codex/
 
 # playwright mcp verification artifacts
