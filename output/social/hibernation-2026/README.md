@@ -10,7 +10,7 @@ Created November 14, 2026 using the built-in image generator.
 
 The generated PNGs are preserved at their original resolution. Preview Facebook covers before saving to check its live cropping.
 
-These rust, sage, cream, and charcoal colors belong to this seasonal campaign. They are not an approved permanent brand palette; brand-kit planning is tracked in https://github.com/matt-taylor-tech/mattsvolleyball.com/issues/70.
+These rust, sage, cream, and charcoal colors belong to this seasonal campaign. They are not an approved permanent brand palette; brand-kit planning is tracked in https://github.com/techbytaylor/mattsvolleyball.com/issues/70.
 
 ## Approved direction
 
