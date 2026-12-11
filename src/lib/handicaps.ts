@@ -50,7 +50,7 @@ export const TAG_LABELS: Record<HandicapTag, string> = {
 export const HANDICAP_LEVELS: HandicapLevel[] = [
   {
     level: 1,
-    name: 'Standard Play',
+    name: 'Icebreakers',
     description: 'Social and silly handicaps to break the ice, plus a few boosters that give your team a little help.',
     handicaps: [
       // Icebreakers

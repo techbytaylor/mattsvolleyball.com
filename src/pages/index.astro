@@ -1,27 +1,19 @@
 ---
+import RegistrationAction from '../components/RegistrationAction.astro';
 import Layout from '../layouts/Layout.astro';
 import WaveDivider from '../components/WaveDivider.astro';
 import HomeChampions from '../components/HomeChampions.astro';
 import UpcomingGames from '../components/UpcomingGames.astro';
 import FindYourNight from '../components/FindYourNight.astro';
 import { getChampions } from '../lib/champions';
-import { getRegistrationData, formatDate, formatFullDate, getDayFromName } from '../lib/registration';
-import { REGISTRATION_PAGE_URL, UPCOMING_SEASON_ID, UPCOMING_SEASON_LABEL, UPCOMING_REG_OPEN_DATETIME, UPCOMING_SEASON_START_LABEL, UPCOMING_REGULAR_SEASON_WEEKS, HAS_UPCOMING_SEASON_STARTED, hasEtDatetimePassed, NEXT_NEXT_SEASON_LABEL, ACTIVE_SEASON_LABEL, IS_OFFSEASON, springSeasonAt } from '../lib/seasonConfig';
+import { getRegistrationData, formatDate, formatFullDate } from '../lib/registration';
+import { UPCOMING_SEASON_ID, UPCOMING_SEASON_LABEL, UPCOMING_REG_OPEN_DATETIME, UPCOMING_SEASON_START_LABEL, UPCOMING_REGULAR_SEASON_WEEKS, HAS_UPCOMING_SEASON_STARTED, hasEtDatetimePassed, NEXT_NEXT_SEASON_LABEL, ACTIVE_SEASON_LABEL, IS_OFFSEASON, springSeasonAt } from '../lib/seasonConfig';
 import { Beer, UtensilsCrossed, Umbrella, Music, Volleyball } from '@lucide/astro';
 import { GROUPME_MAIN_URL, GROUPME_ICON_PATH } from '../lib/community';
-import type { RegCard } from '../lib/registration';
 
 const champions = await getChampions();
-const { seasonLabel, regStatus, seasonDates, earliestOpen, hasOpenRegistration, openRegUrl, openRegIsExternal, openRegDay, openRegNextClose, openRegAllOpen, openRegCloseDatesDiffer, regCards, registrationKnown } = await getRegistrationData({ preferredSeasonId: UPCOMING_SEASON_ID });
-const REG_PAGE = REGISTRATION_PAGE_URL;
+const { seasonLabel, regStatus, seasonDates, earliestOpen, hasOpenRegistration, openRegDay, openRegNextClose, openRegAllOpen, openRegCloseDatesDiffer, regCards, registrationKnown } = await getRegistrationData({ preferredSeasonId: UPCOMING_SEASON_ID });
 
-// Group registration entries by day for the Find Your Night league cards
-const regByDay: Record<string, RegCard[]> = {};
-for (const card of regCards) {
-  const day = getDayFromName(card.name);
-  if (!regByDay[day]) regByDay[day] = [];
-  regByDay[day].push(card);
-}
 // Hero priority:
 //  1. The upcoming season's first game day has arrived -> it is underway. This
 //     wins over live TeamLinkt data, which can still call the season 'open'
@@ -46,8 +38,6 @@ const heroSeasonLabel = HAS_UPCOMING_SEASON_STARTED
   : seasonLabel || (showComingSoon ? UPCOMING_SEASON_LABEL : ACTIVE_SEASON_LABEL);
 // Open date shown in the hero: live value when available, else the announced date.
 const heroEarliestOpen = seasonLabel ? earliestOpen : showComingSoon ? UPCOMING_REG_OPEN_DATETIME : earliestOpen;
-const heroRegisterUrl = REG_PAGE;
-const heroRegisterTarget = '_blank';
 // Close-date copy follows the forms that are open right now. Wednesday shuffle
 // stays open a few weeks into the season, so once the other nights close, the
 // line has to name Wednesday's deadline, not the Tuesday/Thursday one.
@@ -68,10 +58,8 @@ const heroPromoText = hasOpenRegistration
       ? `Check the schedule for your next match and court.`
       : 'League updates land here first.';
 const seasonDatesLine = UPCOMING_SEASON_START_LABEL
-  ? `Season starts ${UPCOMING_SEASON_START_LABEL} · Runs for ${UPCOMING_REGULAR_SEASON_WEEKS} weeks plus playoffs.`
+  ? `Season starts ${UPCOMING_SEASON_START_LABEL} · 4v4 runs for ${UPCOMING_REGULAR_SEASON_WEEKS} weeks and Shuffle for 7, plus playoffs.`
   : '';
-// Registration leads the page until the season's first game day.
-const registrationIsFocus = !HAS_UPCOMING_SEASON_STARTED;
 // Off-season: the last season is over and the next one is not set up yet. The
 // hero points at spring (dates from the time change), the champions move up,
 // and the empty schedule sections step aside. See IS_OFFSEASON.
@@ -87,7 +75,7 @@ const heroDatesText = IS_OFFSEASON
 
 <Layout title="Matt's Volleyball | Coed Sand Volleyball in Lake Norman">
   <!-- Hero -->
-  <section class="relative overflow-hidden bg-gradient-to-br from-ocean-600 via-ocean-700 to-ocean-800 text-white" data-hero-no-update>
+  <section class="relative overflow-hidden bg-gradient-to-br from-ocean-600 via-ocean-700 to-ocean-800 text-white">
     <div class="absolute inset-0 opacity-10" aria-hidden="true">
       <div class="absolute top-20 left-10 w-72 h-72 bg-coral-500 rounded-full blur-3xl"></div>
       <div class="absolute bottom-6 right-10 w-96 h-96 bg-sand-400 rounded-full blur-3xl"></div>
@@ -114,7 +102,7 @@ const heroDatesText = IS_OFFSEASON
           <Fragment><span class="text-coral-400">{spring.label.toUpperCase()}</span><br />Is Coming!</Fragment>
         ) : (<Fragment>
         {heroRegStatus === 'open' && heroSeasonLabel && (
-          <Fragment>Sign Up for<br /><span class="text-coral-400">{heroSeasonLabel.toUpperCase()}!</span></Fragment>
+          <Fragment>Play this season<br /><span class="text-coral-400">{heroSeasonLabel.toUpperCase()}!</span></Fragment>
         )}
         {heroRegStatus === 'coming-soon' && heroSeasonLabel && (
           <Fragment><span class="text-coral-400">{heroSeasonLabel.toUpperCase()}</span><br />Is Coming!</Fragment>
@@ -131,9 +119,9 @@ const heroDatesText = IS_OFFSEASON
         </Fragment>)}
       </h1>
       <p class="text-white/80 text-lg md:text-xl max-w-2xl mx-auto mb-4">
-        Play 4v4 on Tuesdays or Thursdays, or sign up solo for Wednesday Shuffle. All leagues are for adults 21 and older.
+        Play 4v4 on Tuesdays or Thursdays, or sign up solo for Wednesday Shuffle. Saeed’s is 21+.
       </p>
-      <p class="text-coral-400 text-xl md:text-2xl font-bold max-w-2xl mx-auto mb-8" data-home-hero-promo>
+      <p class="text-coral-400 text-xl md:text-2xl font-bold max-w-2xl mx-auto mb-8" data-registration-summary={IS_OFFSEASON ? undefined : true}>
         {IS_OFFSEASON ? offseasonPromo : heroPromoText}
       </p>
 
@@ -141,7 +129,7 @@ const heroDatesText = IS_OFFSEASON
         {heroDatesText}
       </p>
 
-      <div class="flex flex-col sm:flex-row gap-4 justify-center" data-home-hero-cta-group>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
         {IS_OFFSEASON ? (
           <Fragment>
             <a href="/champions/" class="btn-primary text-xl py-4 px-10" data-cta-type="view-champions">
@@ -151,52 +139,10 @@ const heroDatesText = IS_OFFSEASON
               Join the GroupMe
             </a>
           </Fragment>
-        ) : hasOpenRegistration ? (
-          <Fragment>
-            <a
-              href={heroRegisterUrl}
-              target={heroRegisterTarget}
-              rel="noopener noreferrer"
-              class="btn-primary text-xl py-4 px-10"
-            >
-              Register Now
-            </a>
-            <a href="/leagues/schedule/" class="btn-secondary text-xl py-4 px-10">
-              View Schedule
-            </a>
-          </Fragment>
-        ) : heroRegStatus === 'open' ? (
-          <a
-            href={heroRegisterUrl}
-            target={heroRegisterTarget}
-            rel="noopener noreferrer"
-            class="btn-primary text-xl py-4 px-10"
-            data-cta-type="register-now"
-          >
-            Register Now
-          </a>
-        ) : heroRegStatus === 'coming-soon' ? (
-          <Fragment>
-            <a
-              aria-disabled="true"
-              tabindex="-1"
-              class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-8 py-4 rounded-lg font-bold text-lg pointer-events-none opacity-75"
-              data-cta-type="register-now"
-            >
-              Registration Opens {formatFullDate(heroEarliestOpen)}
-            </a>
-            <a href="/leagues/" class="btn-secondary text-xl py-4 px-10" data-cta-type="view-leagues">
-              View Leagues
-            </a>
-          </Fragment>
         ) : (
           <Fragment>
-            <a href="/leagues/schedule/" class="btn-primary text-xl py-4 px-10" data-cta-type="view-schedule">
-              View Schedule
-            </a>
-            <a href="/leagues/" class="btn-secondary text-xl py-4 px-10" data-cta-type="view-leagues">
-              View Leagues
-            </a>
+            <RegistrationAction cards={regCards} known={registrationKnown} />
+            <a href="/leagues/" class="btn-secondary text-lg">View Leagues</a>
           </Fragment>
         )}
       </div>
@@ -230,7 +176,7 @@ const heroDatesText = IS_OFFSEASON
       <div class="max-w-3xl mx-auto text-center">
         <h2 class="section-heading">Where we play</h2>
         <p class="text-ocean-600/80 text-lg leading-relaxed mb-6">
-          We play at Saeed's Bar &amp; Grill in Cornelius and Blythe Landing in Huntersville, with leagues running spring through fall on weeknights.
+          Our weeknight leagues run spring through fall at Saeed’s Bar &amp; Grill in Cornelius. We play pickup and tournaments at Blythe Landing in Huntersville.
         </p>
         <p class="text-ocean-600/80 text-lg leading-relaxed">
           Coming on your own? In <a class="underline" href="/leagues/shuffle/">Wednesday Shuffle</a>, we build teams from the players who check in each week. You’ll get to know new teammates as the season goes on.
@@ -241,7 +187,7 @@ const heroDatesText = IS_OFFSEASON
 
   <!-- Keep the schedule above league discovery in every season state. -->
   {!IS_OFFSEASON && <UpcomingGames />}
-  <FindYourNight regByDay={regByDay} registrationKnown={registrationKnown} offseasonNote={IS_OFFSEASON ? offseasonSignupNote : undefined} />
+  <FindYourNight regCards={regCards} registrationKnown={registrationKnown} offseasonNote={IS_OFFSEASON ? offseasonSignupNote : undefined} />
 
   <!-- What to Expect -->
   <section class="py-12 md:py-16">
@@ -578,20 +524,7 @@ const heroDatesText = IS_OFFSEASON
           </a>
         </Fragment>
       ) : (
-        <Fragment>
-          <p class="text-ocean-600/80 text-lg mb-8">
-            Check which nights are open for registration.
-          </p>
-          <a
-            href={REGISTRATION_PAGE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-primary text-xl py-4 px-12"
-            data-cta-type="register-now"
-          >
-            Register Now
-          </a>
-        </Fragment>
+        <RegistrationAction cards={regCards} known={registrationKnown} />
       )}
     </div>
   </section>

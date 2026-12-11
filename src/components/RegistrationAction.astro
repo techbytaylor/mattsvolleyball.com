@@ -1,0 +1,23 @@
+---
+import { REGISTRATION_PAGE_URL } from '../lib/seasonConfig';
+import { openNightNames, type RegCard } from '../lib/registration';
+
+interface Props {
+  cards: RegCard[];
+  known: boolean;
+}
+const { cards, known } = Astro.props;
+const open = cards.some(card => card.isOpen);
+const nights = openNightNames(cards);
+const schedule = known && !open;
+---
+<a
+  class="btn-primary text-lg"
+  data-registration-action
+  data-built-nights={nights.join(', ')}
+  href={schedule ? '/leagues/schedule/' : REGISTRATION_PAGE_URL}
+  target={schedule ? undefined : '_blank'}
+  rel={schedule ? undefined : 'noopener noreferrer'}
+>
+  {schedule ? 'View Schedule' : open ? (nights.length ? 'Register: ' + nights.join(', ') : 'Register') : 'Check availability on TeamLinkt'}
+</a>

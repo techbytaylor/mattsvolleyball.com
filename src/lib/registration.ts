@@ -92,6 +92,11 @@ function capitalize(day: string): string {
   return day.charAt(0).toUpperCase() + day.slice(1);
 }
 
+export function openNightNames(cards: RegCard[]): string[] {
+  return [...new Set(cards.filter(card => card.isOpen)
+    .map(card => capitalize(getDayFromName(card.name))).filter(Boolean))];
+}
+
 // TeamLinkt datetimes ('YYYY-MM-DD HH:MM:SS') are Eastern wall-clock times with
 // no offset. The build and the Pages Function both run in UTC, where
 // `new Date(str)` would land 4-5 hours off, so compare them as strings against

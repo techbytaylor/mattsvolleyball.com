@@ -22,16 +22,13 @@ import {
       <div class="mb-6 rounded-xl border border-sand-300 bg-sand-100/70 px-4 py-3 text-sm text-ocean-700">
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center rounded-full border border-ocean-300 bg-white px-3 py-1 font-semibold text-ocean-700">
-            Current Data: {ACTIVE_SEASON_LABEL}
+            Showing {ACTIVE_SEASON_LABEL}
           </span>
-          <a
-            href={REGISTRATION_PAGE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center rounded-full border border-coral-400 bg-coral-500 px-3 py-1 font-semibold text-white hover:bg-coral-600 transition-colors"
-          >
-            Upcoming Registration: {UPCOMING_SEASON_LABEL}
-          </a>
+          {UPCOMING_SEASON_LABEL && UPCOMING_SEASON_LABEL !== ACTIVE_SEASON_LABEL && (
+            <a href={REGISTRATION_PAGE_URL} target="_blank" rel="noopener noreferrer" class="font-semibold text-ocean-700 underline">
+              Check availability for {UPCOMING_SEASON_LABEL}
+            </a>
+          )}
         </div>
         <p id="scores-sync" class="mt-2 text-xs text-ocean-600/80">Data fetched from TeamLinkt when this page loads.</p>
       </div>

@@ -1,9 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
-import { CalendarDays, Trophy, ListChecks, MessageCircle } from '@lucide/astro';
+import { CloudRain, CalendarDays, Trophy, ListChecks, MessageCircle } from '@lucide/astro';
 
 const links = [
+  {
+    href: '/rainout-info/',
+    icon: CloudRain,
+    label: 'Rainout Info',
+    desc: 'Check GroupMe by 5 PM for cancellations.',
+  },
   {
     href: '/leagues/',
     icon: CalendarDays,

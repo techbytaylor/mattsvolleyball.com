@@ -1,16 +1,19 @@
 ---
-import { DAY_FULL_LABEL, REGISTRATION_PAGE_URL, registrationPageUrlForDay, shuffleDays } from '../../lib/seasonConfig';
+import { UPCOMING_SEASON_ID, DAY_FULL_LABEL, REGISTRATION_PAGE_URL, registrationPageUrlForDay, shuffleDays } from '../../lib/seasonConfig';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import { Shuffle as ShuffleIcon, Layers, BookOpen, Sparkles, Dices, Users, Scale, TrendingUp, Check, ArrowRight, MapPin, Gift } from '@lucide/astro';
-import { getRegistrationData } from '../../lib/registration';
+import { getDayFromName, getRegistrationData } from '../../lib/registration';
 import { HANDICAP_LEVELS } from '../../lib/handicaps';
 
-const { regStatus } = await getRegistrationData();
+const { regCards } = await getRegistrationData({ preferredSeasonId: UPCOMING_SEASON_ID });
 
 // Shuffle can run on more than one night, so nothing here names a day except
 // the line that says which nights it runs, which comes from the season config.
 const days = shuffleDays();
+const shuffleOpen = regCards.some(card => card.isOpen && days.some(day =>
+  getDayFromName(card.name) === DAY_FULL_LABEL[day]?.toLowerCase()
+));
 const nightsLabel = days.map((d) => `${DAY_FULL_LABEL[d] ?? d}s`).join(' & ');
 // One night: land on its form. More than one: let them pick.
 const registerUrl = days.length === 1 ? registrationPageUrlForDay(days[0]) : REGISTRATION_PAGE_URL;
@@ -22,7 +25,7 @@ const handicapCount = HANDICAP_LEVELS.reduce((sum, l) => sum + l.handicaps.lengt
   <PageHero>
     <h1 class="font-display font-black text-4xl sm:text-5xl md:text-6xl mb-4">Shuffle League</h1>
     <p class="text-white/80 text-lg md:text-xl max-w-2xl mx-auto">
-      Social league first, volleyball second. Check in on league night and get placed on balanced teams built from who's there. Then the handicaps kick in.
+      Sign up solo. Check in by 6:30 PM. Around 6:40 PM, we’ll put you on a team for the night.
     </p>
     {nightsLabel && <p class="text-white/70 text-sm font-semibold uppercase tracking-wide mt-4">{nightsLabel}</p>}
     <div class="flex flex-col sm:flex-row gap-3 justify-center mt-8">
@@ -30,7 +33,7 @@ const handicapCount = HANDICAP_LEVELS.reduce((sum, l) => sum + l.handicaps.lengt
         <Dices class="w-5 h-5" />
         See the Handicaps
       </a>
-      {regStatus === 'open' && (
+      {shuffleOpen && (
         <a
           href={registerUrl}
           target="_blank"
@@ -58,13 +61,13 @@ const handicapCount = HANDICAP_LEVELS.reduce((sum, l) => sum + l.handicaps.lengt
             Everyone signs up as an individual. Each league night, teams are generated from checked-in players so you'll play with and against different people over the season. All skill levels are welcome.
           </p>
           <p>
-            The format is called "Level Up." Teams start each night at Level 1. Win a game and your team levels up, picking up a tougher handicap. Nights top out at 4 games, so there are 4 levels. The better you do, the harder it gets, which keeps matches competitive.
+            The regular-season format is called “Level Up.” Teams start each night at Level 1. Win a game and your team levels up, picking up a tougher handicap. Nights top out at 4 games, so there are 4 levels. The better you do, the harder it gets, which keeps matches competitive.
           </p>
           <p>
             Level 1 is intentionally social. Light icebreaker handicaps help new teammates learn names, communicate faster, and get comfortable playing together right away.
           </p>
           <p>
-            Each season runs 6 regular-season nights over 6 weeks, plus 1 playoff night. Top teams advance to a single-elimination championship bracket with handicaps removed.
+            Play seven regular-season nights, then join us for <a class="underline" href="#shuffle-playoffs">playoffs</a>. Everyone qualifies.
           </p>
           <p>
             Play runs for about 2 hours each night. Come late or leave early, no problem. On-time check-in helps us place you in the first wave of balanced teams.
@@ -72,17 +75,31 @@ const handicapCount = HANDICAP_LEVELS.reduce((sum, l) => sum + l.handicaps.lengt
         </div>
       </div>
 
+      <section id="shuffle-playoffs" class="mb-16 scroll-mt-32">
+        <h2 class="section-heading">Shuffle playoffs</h2>
+        <div class="space-y-4 text-ocean-700 leading-relaxed">
+          <p>Everyone starts fresh. Regular-season points don’t carry over, and there are no handicaps on playoff night.</p>
+          <p><strong>Classic Shuffle:</strong> Everyone plays four games with rotating teammates. We rank men and women separately by points for, the total points your teams score across those four games.</p>
+          <p><strong>Championship:</strong> The top four men and top four women play a best-of-three match. Here’s how the rankings determine the teams.</p>
+          <ul class="space-y-2">
+            <li><strong>Team 1:</strong> Men ranked 1st and 3rd with women ranked 2nd and 4th.</li>
+            <li><strong>Team 2:</strong> Men ranked 2nd and 4th with women ranked 1st and 3rd.</li>
+          </ul>
+          <p>The tournament director sets tiebreakers and championship scoring in Volleyball Engine. These can vary by event.</p>
+        </div>
+      </section>
+
       <!-- The Four Levels -->
       <div class="mb-16">
-        <h2 class="section-heading mb-4"><Layers class="w-6 h-6 inline-block mr-2 -mt-1 text-ocean-500" />The Handicaps</h2>
+        <h2 class="section-heading mb-4"><Layers class="w-6 h-6 inline-block mr-2 -mt-1 text-ocean-500" />Regular-season handicaps</h2>
         <p class="text-ocean-700 leading-relaxed mb-6">
-          This is the best part of the night. Every game, each team plays with a handicap drawn from a pool of {handicapCount}: icebreakers and silly bits at Level 1, real volleyball twists by Level 4. Win and yours gets tougher. Here's a taste:
+          This is the best part of the night. Every regular-season game, each team plays with a handicap drawn from a pool of {handicapCount}: icebreakers and silly bits at Level 1, real volleyball twists by Level 4. Win and yours gets tougher. Here's a taste:
         </p>
         <div class="space-y-4">
           <div class="card p-6 border-l-4 border-sand-300">
             <div class="flex items-center gap-3 mb-2">
               <span class="w-10 h-10 bg-sand-300 rounded-full flex items-center justify-center text-white font-display font-bold">1</span>
-              <h3 class="font-display font-bold text-xl text-ocean-600">Level 1: Standard Play</h3>
+              <h3 class="font-display font-bold text-xl text-ocean-600">Level 1: Icebreakers</h3>
             </div>
             <p class="text-ocean-700 leading-relaxed">Social and silly handicaps to break the ice fast. Examples: <em>tell your worst joke before serving (if anyone laughs, you earn a point)</em> or <em>offer an opponent unsolicited coaching advice before each rotation's first serve</em>.</p>
           </div>
@@ -146,7 +163,7 @@ const handicapCount = HANDICAP_LEVELS.reduce((sum, l) => sum + l.handicaps.lengt
             <span class="w-10 h-10 bg-ocean-100 rounded-full flex items-center justify-center text-ocean-600 font-display font-bold shrink-0">3</span>
             <div>
               <h3 class="font-display font-bold text-lg text-ocean-600 mb-1">Play your games</h3>
-              <p class="text-ocean-700 text-sm leading-relaxed">Your team starts at Level 1. Win and you level up, gaining a handicap for your next game. Lose and you stay at your current level. Games are played to 21, rally scoring.</p>
+              <p class="text-ocean-700 text-sm leading-relaxed">Your team starts at Level 1. Win and you level up, gaining a handicap for your next game. After a loss, you stay at the same level. Depending on the night’s settings, you may draw a new handicap for each game or keep yours until you level up. Games are played to 21, rally scoring.</p>
             </div>
           </div>
           <div class="card p-6 flex gap-4 items-start">
@@ -210,7 +227,7 @@ const handicapCount = HANDICAP_LEVELS.reduce((sum, l) => sum + l.handicaps.lengt
               <Users class="w-5 h-5 text-ocean-500" />
               <h3 class="font-display font-bold text-lg text-ocean-600">Social</h3>
             </div>
-            <p class="text-ocean-700 text-sm leading-relaxed">Prevents cliques. You'll play with and against everyone by the end of the season. Level 1 social handicaps help break the ice fast.</p>
+            <p class="text-ocean-700 text-sm leading-relaxed">New teammates each week make it easier to meet people. Level 1 icebreakers help you learn names before the first game ends.</p>
           </div>
           <div class="card p-6">
             <div class="flex items-center gap-2 mb-2">
@@ -239,11 +256,11 @@ const handicapCount = HANDICAP_LEVELS.reduce((sum, l) => sum + l.handicaps.lengt
         Ready to shuffle?
       </h2>
       <p class="text-ocean-600/80 text-lg mb-8">
-        {regStatus === 'open'
+        {shuffleOpen
           ? 'Join Shuffle for balanced games, rotating teammates, and a great social night.'
           : 'Check out Shuffle for balanced games, rotating teammates, and a great social night.'}
       </p>
-      {regStatus === 'open' ? (
+      {shuffleOpen ? (
         <a
           href={registerUrl}
           target="_blank"

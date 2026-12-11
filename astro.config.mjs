@@ -2,6 +2,9 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
+import { appendFile, glob } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { parseEnv } from 'node:util';
 
 // The R2 host champion photos are served from, so <Picture> in
@@ -23,6 +26,8 @@ function r2Host() {
   }
 }
 
+const buildTime = new Date();
+
 export default defineConfig({
   site: 'https://mattsvolleyball.com',
   output: 'static',
@@ -30,6 +35,18 @@ export default defineConfig({
     '/home/': '/',
   },
   integrations: [
+    {
+      name: 'build-timestamp',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          const cwd = fileURLToPath(dir);
+          const comment = `\n<!-- Built: ${buildTime.toISOString()} -->\n`;
+          for await (const page of glob('**/*.html', { cwd })) {
+            await appendFile(join(cwd, page), comment);
+          }
+        },
+      },
+    },
     sitemap({
       filter: (page) => {
         const excludes = ['/leagues/schedule', '/leagues/teams', '/leagues/team/', '/leagues/standings', '/leagues/scores', '/leagues/playoffs', '/image-gallery', '/home', '/register', '/404', '/offline'];
@@ -62,7 +79,7 @@ export default defineConfig({
     // Pins the date-driven season switches in src/lib/seasonConfig.ts to the
     // build, in the server render and the browser bundle alike.
     define: {
-      __BUILD_TIME__: JSON.stringify(Date.now()),
+      __BUILD_TIME__: JSON.stringify(buildTime.getTime()),
     },
     // Keep the existing JavaScript targets. Tailwind 4 CSS requires modern browsers.
     build: {

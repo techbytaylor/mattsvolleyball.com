@@ -5,7 +5,7 @@
  * Cached for 5 minutes to reduce TeamLinkt API load.
  */
 
-import { getRegistrationData } from '../../src/lib/registration';
+import { getRegistrationData, getDayFromName, openNightNames } from '../../src/lib/registration';
 import {
   NEXT_NEXT_SEASON_LABEL, UPCOMING_SEASON_ID, UPCOMING_SEASON_LABEL, UPCOMING_REG_OPEN_DATETIME,
   REGISTRATION_PAGE_URL, hasEtDatetimePassed,
@@ -14,7 +14,7 @@ import {
 export const onRequestGet: PagesFunction = async () => {
   try {
     let {
-      seasonLabel, regStatus, seasonDates, earliestOpen, latestClose,
+      seasonLabel, regStatus, seasonDates, earliestOpen, latestClose, regCards, registrationKnown,
       hasOpenRegistration, openRegUrl, openRegIsExternal, openRegDay,
     } = await getRegistrationData({
       preferredSeasonId: UPCOMING_SEASON_ID,
@@ -33,6 +33,9 @@ export const onRequestGet: PagesFunction = async () => {
     return Response.json(
       {
         regStatus,
+        registrationKnown,
+        openNights: openNightNames(regCards),
+        openForms: regCards.filter(card => card.isOpen).map(card => ({ day: getDayFromName(card.name), url: card.regUrl })),
         seasonLabel,
         seasonDates,
         earliestOpen,
