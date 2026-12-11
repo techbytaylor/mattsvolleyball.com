@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from 'playwright/test';
 
 // Visual regression tests for the main pages at phone and desktop width.
 // See tests/visual/pages.spec.mjs for how baselines are made and compared.

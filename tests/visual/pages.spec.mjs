@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from 'playwright/test';
 import { readFileSync } from 'node:fs';
 import { BASELINE_DIR, META_FILE } from './paths.mjs';
 
