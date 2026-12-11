@@ -57,9 +57,9 @@ const categories = [
 ];
 ---
 
-<Layout title="Playlists | Matt's Volleyball" description="Curated music playlists for Matt's Volleyball game nights. The soundtrack to your sand volleyball experience.">
+<Layout title="Playlists | Matt's Volleyball" description="Curated music playlists for Matt's Volleyball game nights. Listen to the Spotify playlists we play at the courts.">
   <!-- Hero -->
-  <PageHero title="Playlists" subtitle="The soundtrack to your sand volleyball experience." />
+  <PageHero title="Playlists" subtitle="Listen to the Spotify playlists we play at the courts." />
 
   <section class="py-12 md:py-20">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -68,16 +68,21 @@ const categories = [
           <h2 class="section-heading mb-8">{category.name}</h2>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {category.playlists.map((playlist) => (
-              <iframe
-                title={playlist.title}
-                src={`https://open.spotify.com/embed/playlist/${playlist.id}?utm_source=generator&theme=0`}
-                width="100%"
-                height="352"
-                style="border:0"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
-                class="rounded-xl"
-              />
+              <div>
+                <a href={`https://open.spotify.com/playlist/${playlist.id}`} class="inline-block mb-3 font-semibold text-ocean-700 underline">
+                  {playlist.title} on Spotify
+                </a>
+                <iframe
+                  title={`Spotify playlist: ${playlist.title}`}
+                  src={`https://open.spotify.com/embed/playlist/${playlist.id}?utm_source=generator&theme=0`}
+                  width="100%"
+                  height="352"
+                  style="border:0"
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  loading="lazy"
+                  class="rounded-xl"
+                />
+              </div>
             ))}
           </div>
         </div>

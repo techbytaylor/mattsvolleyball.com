@@ -1,4 +1,5 @@
 ---
+import LeagueLoadError from '../../components/LeagueLoadError.astro';
 import LoadingSkeleton from '../../components/LoadingSkeleton.astro';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -35,12 +36,14 @@ import { DIVISIONS, DIVISION_IDS, ACTIVE_SEASON_LABEL } from '../../lib/seasonCo
       </div>
 
       <!-- Loading State -->
+      <LeagueLoadError resource="teams" />
       <LoadingSkeleton id="teams-loading" label="Loading teams" rows={6} gridClass="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" heading={false} />
 
       <!-- Empty State -->
       <div id="teams-empty" class="text-center py-12 hidden">
         <Users class="w-12 h-12 text-sand-400 mx-auto mb-3" />
         <p class="text-ocean-600/70">No teams found.</p>
+        <button type="button" id="clear-filters" class="hidden mt-3 underline text-ocean-700">Clear filters</button>
       </div>
 
       <!-- Teams Container -->
@@ -79,7 +82,9 @@ import { DIVISIONS, DIVISION_IDS, ACTIVE_SEASON_LABEL } from '../../lib/seasonCo
 
     const res = await fetch(API_URL, { method: 'POST', body });
     if (!res.ok) throw new Error(`Teams request failed: ${res.status}`);
-    return await res.json();
+    const result = await res.json();
+    if (!Array.isArray(result)) throw new Error('Invalid teams response');
+    return result;
   }
 
   function render(teams: Team[]) {
@@ -91,6 +96,9 @@ import { DIVISIONS, DIVISION_IDS, ACTIVE_SEASON_LABEL } from '../../lib/seasonCo
 
     if (teams.length === 0) {
       container.classList.add('hidden');
+      const filtered = !!searchQuery;
+      empty.querySelector('p')!.textContent = filtered ? 'No teams match these filters.' : 'No teams found.';
+      document.getElementById('clear-filters')!.classList.toggle('hidden', !filtered);
       empty.classList.remove('hidden');
       return;
     }
@@ -113,14 +121,21 @@ import { DIVISIONS, DIVISION_IDS, ACTIVE_SEASON_LABEL } from '../../lib/seasonCo
     `;
   }
 
+  let dataReady = false;
   function filterAndRender() {
+    if (!dataReady) return;
     const filtered = searchQuery
       ? currentTeams.filter((t) => t.name.toLowerCase().includes(searchQuery.toLowerCase()))
       : currentTeams;
     render(filtered);
   }
 
+  const loadError = document.getElementById('league-error')!;
+  document.getElementById('league-retry')!.addEventListener('click', loadTeams);
+
   async function loadTeams() {
+    dataReady = false;
+    loadError.classList.add('hidden');
     const loading = document.getElementById('teams-loading')!;
     const container = document.getElementById('teams-container')!;
     const empty = document.getElementById('teams-empty')!;
@@ -134,11 +149,13 @@ import { DIVISIONS, DIVISION_IDS, ACTIVE_SEASON_LABEL } from '../../lib/seasonCo
       const teams = await fetchTeams(currentDivision);
       if (seq !== loadSeq) return;
       currentTeams = teams;
+      dataReady = true;
       filterAndRender();
     } catch {
       if (seq !== loadSeq) return;
       loading.classList.add('hidden');
-      empty.classList.remove('hidden');
+      dataReady = false;
+      loadError.classList.remove('hidden');
     }
   }
 
@@ -154,6 +171,12 @@ import { DIVISIONS, DIVISION_IDS, ACTIVE_SEASON_LABEL } from '../../lib/seasonCo
 
   // Team search
   const searchInput = document.getElementById('team-search') as HTMLInputElement;
+  document.getElementById('clear-filters')!.addEventListener('click', () => {
+    searchInput.value = '';
+    searchQuery = '';
+    filterAndRender();
+    searchInput.focus();
+  });
   searchInput.addEventListener('input', () => {
     searchQuery = searchInput.value;
     filterAndRender();

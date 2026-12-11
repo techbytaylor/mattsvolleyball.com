@@ -1,0 +1,9 @@
+---
+interface Props { resource: string }
+const { resource } = Astro.props;
+---
+
+<div id="league-error" role="alert" class="hidden py-12 text-center text-ocean-700">
+  <p class="mb-4">We couldn’t load {resource}. Try again or <a class="underline" href="https://app.teamlinkt.com/">check TeamLinkt</a>.</p>
+  <button type="button" class="btn-primary" id="league-retry">Try again</button>
+</div>

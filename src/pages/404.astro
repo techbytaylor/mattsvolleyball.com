@@ -7,26 +7,26 @@ const links = [
   {
     href: '/leagues/',
     icon: CalendarDays,
-    label: 'Find Your Night',
+    label: 'Leagues',
     desc: 'See Tuesday to Thursday formats and sign-up info.',
   },
   {
     href: '/champions/',
     icon: Trophy,
     label: 'Hall of Champions',
-    desc: 'Every team that’s earned the title.',
+    desc: 'Browse past winners.',
   },
   {
     href: '/leagues/schedule/',
     icon: ListChecks,
-    label: 'Schedule & Scores',
-    desc: 'Match times, results, and standings.',
+    label: 'Schedule',
+    desc: 'Find your next match.',
   },
   {
     href: '/contact/',
     icon: MessageCircle,
     label: 'Contact',
-    desc: 'Questions, rainouts, league enquiries.',
+    desc: 'Ask a league question.',
   },
 ];
 ---
@@ -35,14 +35,14 @@ const links = [
   <PageHero>
     <h1 class="font-display font-black text-7xl sm:text-8xl md:text-9xl mb-4">404</h1>
     <p class="text-white/80 text-lg md:text-xl max-w-2xl mx-auto">
-      That ball went out of bounds.
+      Page not found
     </p>
   </PageHero>
 
   <section class="py-16 md:py-24">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <p class="text-center text-ocean-700/80 text-lg mb-10">
-        Looks like that page doesn’t exist. Try one of these:
+        Try one of these pages.
       </p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
         {links.map(({ href, icon: Icon, label, desc }) => (
