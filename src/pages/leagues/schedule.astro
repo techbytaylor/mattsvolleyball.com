@@ -1,4 +1,5 @@
 ---
+import LeagueLoadError from '../../components/LeagueLoadError.astro';
 import LoadingSkeleton from '../../components/LoadingSkeleton.astro';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -86,12 +87,14 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
       </div>
 
       <!-- Loading State -->
+      <LeagueLoadError resource="the schedule" />
       <LoadingSkeleton id="schedule-loading" label="Loading schedule" rows={6} gridClass="grid sm:grid-cols-2 gap-2" />
 
       <!-- Empty State -->
       <div id="schedule-empty" class="text-center py-12 hidden">
         <CalendarDays class="w-12 h-12 text-sand-400 mx-auto mb-3" />
         <p class="text-ocean-600/70">No upcoming games found.</p>
+        <button type="button" id="clear-filters" class="hidden mt-3 underline text-ocean-700">Clear filters</button>
       </div>
 
       <!-- Schedule Container -->
@@ -197,8 +200,9 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
     const res = await fetch(API_URL, { method: 'POST', body });
     if (!res.ok) throw new Error(`Playoff request failed: ${res.status}`);
     const json = await res.json();
+    if (!Array.isArray(json.data)) throw new Error('Invalid events response');
     const startOfTodaySec = Math.floor(new Date().setHours(0, 0, 0, 0) / 1000);
-    return (json.data || [])
+    return json.data
       .filter((row: Record<string, string | number>) => Number(row['6']) >= startOfTodaySec)
       .map((row: Record<string, string | number>) => {
         const homeId = Number(row.home_association_team_id);
@@ -264,8 +268,9 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
     const res = await fetch(API_URL, { method: 'POST', body });
     if (!res.ok) throw new Error(`Schedule request failed: ${res.status}`);
     const json = await res.json();
+    if (!Array.isArray(json.data)) throw new Error('Invalid events response');
 
-    return (json.data || []).map((row: Record<string, string | number>) => ({
+    return json.data.map((row: Record<string, string | number>) => ({
       date: row['0'] as string,
       time: row['1'] as string,
       home: stripHtml(row['3'] as string),
@@ -323,6 +328,9 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
 
     if (games.length === 0) {
       container.classList.add('hidden');
+      const filtered = !!searchQuery || currentDivision !== 'all' || currentDay !== 'all' || myTeamOnly;
+      empty.querySelector('p')!.textContent = filtered ? 'No upcoming games match these filters.' : 'No upcoming games found.';
+      document.getElementById('clear-filters')!.classList.toggle('hidden', !filtered);
       empty.classList.remove('hidden');
       return;
     }
@@ -401,7 +409,9 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
     return !!myTeam && (g.homeId === myTeam.id || g.awayId === myTeam.id);
   }
 
+  let dataReady = false;
   function filterAndRender() {
+    if (!dataReady) return;
     let filtered = allGames;
 
     if (myTeamOnly) {
@@ -424,7 +434,12 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
     render(filtered);
   }
 
+  const loadError = document.getElementById('league-error')!;
+  document.getElementById('league-retry')!.addEventListener('click', loadSchedule);
+
   async function loadSchedule() {
+    dataReady = false;
+    loadError.classList.add('hidden');
     const loading = document.getElementById('schedule-loading')!;
     const container = document.getElementById('schedule-container')!;
     const empty = document.getElementById('schedule-empty')!;
@@ -434,6 +449,8 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
     empty.classList.add('hidden');
 
     try {
+      // Playoff events need the team map to match division filters.
+      if (PLAYOFFS_ACTIVE) await fetchAllTeams();
       allGames = await fetchAllSchedule();
       // A team saved last season (ids are per season) or one with no games
       // left: drop the filter rather than show an empty schedule.
@@ -441,11 +458,13 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
         myTeamOnly = false;
         document.getElementById('my-team-filter')!.classList.add('hidden');
       }
+      dataReady = true;
       filterAndRender();
       setSyncStamp('schedule-sync');
     } catch {
       loading.classList.add('hidden');
-      empty.classList.remove('hidden');
+      dataReady = false;
+      loadError.classList.remove('hidden');
     }
   }
 
@@ -516,20 +535,24 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
 
   // Team search
   const searchInput = document.getElementById('team-search') as HTMLInputElement;
+  document.getElementById('clear-filters')!.addEventListener('click', () => {
+    searchInput.value = '';
+    searchQuery = '';
+    setActiveDay('all');
+    setActiveDivision('all');
+    updateDivisionVisibility();
+    if (myTeamOnly) document.getElementById('my-team-toggle')!.click();
+    filterAndRender();
+    searchInput.focus();
+  });
   searchInput.addEventListener('input', () => {
     searchQuery = searchInput.value;
     filterAndRender();
   });
 
-  // Teams must load before playoff games (division mapping depends on team IDs).
-  // During playoffs, teams are loaded first; regular season runs both in parallel.
-  // A failed teams request only costs the division mapping and bye rows, so
-  // the schedule still loads either way.
-  if (PLAYOFFS_ACTIVE) {
-    fetchAllTeams().catch(() => {}).finally(() => loadSchedule());
-  } else {
-    const teamsReady = fetchAllTeams();
-    loadSchedule();
-    teamsReady.then(() => filterAndRender()).catch(() => {});
+  // Regular season games carry their own division, so bye data can load separately.
+  loadSchedule();
+  if (!PLAYOFFS_ACTIVE) {
+    fetchAllTeams().then(() => filterAndRender()).catch(() => {});
   }
 </script>

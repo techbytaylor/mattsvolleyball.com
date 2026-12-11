@@ -1,4 +1,5 @@
 ---
+import LeagueLoadError from '../../components/LeagueLoadError.astro';
 import LoadingSkeleton from '../../components/LoadingSkeleton.astro';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -44,6 +45,7 @@ import {
       </div>
 
       <!-- Loading State -->
+      <LeagueLoadError resource="standings" />
       <LoadingSkeleton id="standings-loading" label="Loading standings" rows={6} heading={false} />
 
       <!-- Empty State -->
@@ -182,7 +184,9 @@ import {
 
     const res = await fetch(API_URL, { method: 'POST', body });
     if (!res.ok) throw new Error(`Standings request failed: ${res.status}`);
-    return await res.json();
+    const result = await res.json();
+    if (!Array.isArray(result.standings)) throw new Error('Invalid standings response');
+    return result;
   }
 
   function render(data: StandingsResponse) {
@@ -256,7 +260,11 @@ import {
     `;
   }
 
+  const loadError = document.getElementById('league-error')!;
+  document.getElementById('league-retry')!.addEventListener('click', loadStandings);
+
   async function loadStandings() {
+    loadError.classList.add('hidden');
     const loading = document.getElementById('standings-loading')!;
     const container = document.getElementById('standings-container')!;
     const empty = document.getElementById('standings-empty')!;
@@ -274,7 +282,7 @@ import {
     } catch {
       if (seq !== loadSeq) return;
       loading.classList.add('hidden');
-      empty.classList.remove('hidden');
+      loadError.classList.remove('hidden');
     }
   }
 

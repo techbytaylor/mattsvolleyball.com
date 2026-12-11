@@ -1,4 +1,5 @@
 ---
+import LeagueLoadError from '../../components/LeagueLoadError.astro';
 import LoadingSkeleton from '../../components/LoadingSkeleton.astro';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -36,6 +37,7 @@ const playoffDays = [...new Set(ALL_DIVISIONS.filter(d => d.hasPlayoffs).map(d =
       </div>
 
       <!-- Loading State -->
+      <LeagueLoadError resource="playoff brackets" />
       <LoadingSkeleton id="playoffs-loading" label="Loading brackets" rows={4} />
 
       <!-- Not Ready State -->
@@ -455,7 +457,7 @@ const playoffDays = [...new Set(ALL_DIVISIONS.filter(d => d.hasPlayoffs).map(d =
     STANDINGS_API_URL as STANDINGS_API,
     EVENTS_API as SCHEDULE_API,
     ACTIVE_SEASON_ID,
-    DAY_FULL_LABEL as DAY_LABELS,
+    DAY_FULL_LABEL,
     PLAYOFFS_ACTIVE,
   } from '../../lib/seasonConfig';
   import { escapeHtml } from '../../lib/html';
@@ -492,8 +494,10 @@ const playoffDays = [...new Set(ALL_DIVISIONS.filter(d => d.hasPlayoffs).map(d =
     body.set('group_ids[division]', divisionId);
     body.set('season_id', ACTIVE_SEASON_ID);
     const res = await fetch(STANDINGS_API, { method: 'POST', body });
+    if (!res.ok) throw new Error('Playoff data unavailable');
     const json = await res.json();
-    return json.standings || [];
+    if (!Array.isArray(json.standings)) throw new Error('Invalid standings');
+    return json.standings;
   }
 
   async function hasUpcomingGames(divisionId: string): Promise<boolean> {
@@ -503,8 +507,10 @@ const playoffDays = [...new Set(ALL_DIVISIONS.filter(d => d.hasPlayoffs).map(d =
     body.set('status', 'upcoming');
     body.set(`filters[${divisionId}]`, divisionId);
     const res = await fetch(SCHEDULE_API, { method: 'POST', body });
+    if (!res.ok) throw new Error('Playoff data unavailable');
     const json = await res.json();
-    return (json.data || []).length > 0;
+    if (!Array.isArray(json.data)) throw new Error('Invalid schedule');
+    return json.data.length > 0;
   }
 
   type Contestant = { entryStatus: string; players: { title: string; nationality: string }[] };
@@ -599,7 +605,13 @@ const playoffDays = [...new Set(ALL_DIVISIONS.filter(d => d.hasPlayoffs).map(d =
 
     for (const config of dayDivisions) {
       const data = allBrackets.get(config.id);
-      if (!data) continue;
+      if (!data || data.teams.length < 4) {
+        const message = document.createElement('p');
+        message.className = 'py-6 text-center text-ocean-700';
+        message.textContent = 'No bracket available yet for ' + config.name + '.';
+        container.appendChild(message);
+        continue;
+      }
 
       const divisionEl = document.createElement('div');
       divisionEl.className = 'bracket-division mb-12';
@@ -653,13 +665,18 @@ const playoffDays = [...new Set(ALL_DIVISIONS.filter(d => d.hasPlayoffs).map(d =
     }
   }
 
-  function showState(state: 'loading' | 'not-ready' | 'brackets') {
+  function showState(state: 'loading' | 'not-ready' | 'brackets' | 'error') {
     document.getElementById('playoffs-loading')!.classList.toggle('hidden', state !== 'loading');
     document.getElementById('playoffs-not-ready')!.classList.toggle('hidden', state !== 'not-ready');
     document.getElementById('brackets-container')!.classList.toggle('hidden', state !== 'brackets');
   }
 
+  const loadError = document.getElementById('league-error')!;
+  document.getElementById('league-retry')!.addEventListener('click', init);
+
   async function init() {
+    loadError.classList.add('hidden');
+    allBrackets.clear();
     showState('loading');
 
     try {
@@ -698,7 +715,8 @@ const playoffDays = [...new Set(ALL_DIVISIONS.filter(d => d.hasPlayoffs).map(d =
       showState('brackets');
       renderPage();
     } catch {
-      showState('not-ready');
+      showState('error');
+      loadError.classList.remove('hidden');
     }
   }
 
@@ -707,7 +725,7 @@ const playoffDays = [...new Set(ALL_DIVISIONS.filter(d => d.hasPlayoffs).map(d =
       document.querySelectorAll('#day-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       currentDay = btn.dataset.day || 'Tue';
-      renderPage();
+      if (!document.getElementById('brackets-container')!.classList.contains('hidden')) renderPage();
     });
   });
 

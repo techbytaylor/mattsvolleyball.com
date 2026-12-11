@@ -12,6 +12,10 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
 
   <section class="py-12 md:py-20">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="mb-6 text-ocean-700">
+        Playing Wednesday Shuffle? See the <a href="/leagues/shuffle/" class="font-semibold underline">Shuffle format and rules</a>.
+        For postseason matches, see <a href="#playoffs" class="font-semibold underline">playoff scoring</a>.
+      </p>
       <PageSearch label="Search the rules" items="#rules-content li, #rules-content tbody tr" groups="#rules-content > div" class="mb-10" />
       <div id="rules-content" class="space-y-12">
 
@@ -21,29 +25,29 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
             <span class="w-10 h-10 bg-ocean-600 rounded-xl flex items-center justify-center text-white">
               <Circle class="w-5 h-5" />
             </span>
-            <a href="#the-game" class="hover:underline underline-offset-4">The Game</a>
+            <a href="#the-game" class="hover:underline underline-offset-4">Regular-season matches</a>
           </h2>
           <ul class="space-y-4 text-ocean-700 leading-relaxed list-none pl-0">
             <li class="flex items-start gap-3">
               <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span><strong>Starting at the scheduled game time,</strong> or as soon as the court is free, if the previous match ran long, whichever team is first to have its full roster on the court gets to choose the serve or the side of the court. If both teams are full at the same moment, rock/paper/scissors decides.</span>
+              <span>Start at the scheduled time or as soon as the previous match clears the court. The first team with its full roster on the court chooses whether to serve or which side to take. If both teams are ready at the same time, play rock, paper, scissors to decide who chooses.</span>
             </li>
 
             <li>
               <div class="bg-ocean-600/5 border-l-4 border-ocean-500 px-5 py-4 rounded-r-lg">
-                <p class="font-semibold text-ocean-800 mb-2">Game Time Limit</p>
-                <p>All matches have a maximum time limit of <strong>1 hour</strong>. The scheduled game time serves as the start time for each match. If a match is scheduled for 6:30 PM, the set must be completed by 7:30 PM regardless of the score or whether all 3 sets have been fully played. One hour after the scheduled game time, teams must immediately leave the court, and the score at that time will be recorded as the final score. No exceptions will be made to extend matches beyond the 1-hour time limit.</p>
+                <p class="font-semibold text-ocean-800 mb-2">Match time limit</p>
+                <p>The <strong>one-hour limit</strong> starts at the scheduled time, even if the court opens late. For a 6:30 PM match, stop at <strong>7:30 PM</strong>. Record the score as it stands and clear the court, even if a set is unfinished. There’s no extra time.</p>
               </div>
             </li>
 
             <li class="flex items-start gap-3">
               <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span><strong>Game time is forfeit time.</strong> Start playing at your scheduled game time, even if your full team isn't present.</span>
+              <span><strong>Game time is forfeit time.</strong> If the court is available, start on time with the players present. Don’t wait for late teammates.</span>
             </li>
 
             <li class="flex items-start gap-3">
               <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>The best of three sets will win matches. Each set will be won by the team that first scores <strong>21 points, straight up</strong>. All three sets will be played during the regular season.</span>
+              <span>The first team to <strong>21 points</strong> wins the set. A 21–20 score counts as a win. Two sets win the match. During the regular season, play all three sets even if one team wins the first two, subject to the one-hour limit.</span>
             </li>
 
             <li class="flex items-start gap-3">
@@ -58,12 +62,12 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
 
             <li class="flex items-start gap-3">
               <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>Rest periods between sets of a match shall be no longer than <strong>2 minutes</strong>. Be respectful of everyone's time. This is not the time to go inside and order more drinks. Do not leave the immediate playing area.</span>
+              <span>Take no more than <strong>2 minutes</strong> between sets. Stay by the court so both teams can start the next set on time.</span>
             </li>
 
             <li class="flex items-start gap-3">
               <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>Point will be scored on each rally. If the receiving team wins the rally, they score a point and gain the serve.</span>
+              <span>Every rally is worth one point. If the receiving team wins the rally, it also gets the serve.</span>
             </li>
 
             <li class="flex items-start gap-3">
@@ -233,12 +237,12 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
             <span class="w-10 h-10 bg-sand-400 rounded-xl flex items-center justify-center text-white">
               <ArrowUpFromLine class="w-5 h-5" />
             </span>
-            <a href="#skyball-for-the-win" class="hover:underline underline-offset-4">Skyball for the Win</a>
+            <a href="#skyball-for-the-win" class="hover:underline underline-offset-4">Optional tradition: Skyball for the Win</a>
           </h2>
           <ul class="space-y-4 text-ocean-700 leading-relaxed list-none pl-0">
             <li class="flex items-start gap-3">
               <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>Not a requirement, just a tradition. On the possible winning point, if the serving team is up by at least 2 points (i.e. score of 20 to 18), the server should serve the ball as high as possible.</span>
+              <span>When your team serves for the win with a lead of at least two points (for example, 20–18), try serving as high as you can. It’s a league tradition and entirely optional.</span>
             </li>
           </ul>
         </div>
@@ -361,49 +365,54 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
             </li>
           </ul>
 
-          <h3 id="regular-season" class="scroll-mt-32 font-display font-bold text-xl text-ocean-600 mt-6 mb-4"><a href="#regular-season" class="hover:underline underline-offset-4">Regular season</a></h3>
-          <ul class="space-y-4 text-ocean-700 leading-relaxed list-none pl-0">
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>Eligible subs <strong>do not require approval</strong>.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>A recreational team that uses an ineligible sub <strong>forfeits the match</strong>, even if the match has already been played.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>Report eligibility concerns to the league directors. <strong>The directors may enforce a forfeit and correct scores at any time, including after scores have been submitted.</strong></span>
-            </li>
-          </ul>
-
-          <h3 id="playoff-substitutions" class="scroll-mt-32 font-display font-bold text-xl text-ocean-600 mt-6 mb-4"><a href="#playoff-substitutions" class="hover:underline underline-offset-4">Playoff substitutions</a></h3>
-          <ul class="space-y-4 text-ocean-700 leading-relaxed list-none pl-0">
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>All eligibility and skill-level rules above apply during playoffs.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>Each team may use <strong>only one sub during the playoffs</strong>, unless a player gets injured during the tournament.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span><strong>Playoff subs require approval.</strong> Submit requests by <strong>2:00 PM on playoff day</strong>. The proposed sub and the player they are replacing must be named in the poll.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span><strong>Only captains from that league night vote.</strong> A majority of votes cast determines approval. The league directors may break a tie. If most captains do not vote, the league directors make the final decision.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>If a sub request is denied, the team may still play with its rostered players present. <strong>The minimum female requirement is waived for that match.</strong></span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>Using an ineligible or unapproved sub <strong>results in a forfeit</strong>, even if the match is played. Concerns must be raised with league organizers <strong>before the next round begins</strong>.</span>
-            </li>
-          </ul>
+          <div class="grid gap-x-8 md:grid-cols-2">
+            <div>
+              <h3 id="regular-season" class="scroll-mt-32 font-display font-bold text-xl text-ocean-600 mt-6 mb-4"><a href="#regular-season" class="hover:underline underline-offset-4">Regular season</a></h3>
+              <ul class="space-y-4 text-ocean-700 leading-relaxed list-none pl-0">
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
+                  <span>Eligible subs <strong>do not require approval</strong>.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
+                  <span>A recreational team that uses an ineligible sub <strong>forfeits the match</strong>, even if the match has already been played.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
+                  <span>Report eligibility concerns to the league directors. <strong>The directors may enforce a forfeit and correct scores at any time, including after scores have been submitted.</strong></span>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 id="playoff-substitutions" class="scroll-mt-32 font-display font-bold text-xl text-ocean-600 mt-6 mb-4"><a href="#playoff-substitutions" class="hover:underline underline-offset-4">Playoff substitutions</a></h3>
+              <ul class="space-y-4 text-ocean-700 leading-relaxed list-none pl-0">
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
+                  <span>All eligibility and skill-level rules above apply during playoffs.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
+                  <span>Each team may use <strong>only one sub during the playoffs</strong>, unless a player gets injured during the tournament.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
+                  <span><strong>Playoff subs require approval.</strong> Submit requests by <strong>2:00 PM on playoff day</strong>. The proposed sub and the player they are replacing must be named in the poll.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
+                  <span><strong>Only captains from that league night vote.</strong> A majority of votes cast determines approval. The league directors may break a tie. If most captains do not vote, the league directors make the final decision.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
+                  <span>If a sub request is denied, the team may still play with its rostered players present. <strong>The minimum female requirement is waived for that match.</strong></span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
+                  <span>Using an ineligible or unapproved sub <strong>results in a forfeit</strong>, even if the match is played. Concerns must be raised with league organizers <strong>before the next round begins</strong>.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
 
         <!-- PLAYOFFS -->

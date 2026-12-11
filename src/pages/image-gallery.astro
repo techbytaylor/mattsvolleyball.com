@@ -2,19 +2,15 @@
 import { REGISTRATION_PAGE_URL } from '../lib/seasonConfig';
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
-import GalleryGrid from '../components/GalleryGrid.astro';
 ---
 
-<Layout title="Image Gallery | Matt's Volleyball" description="Photos from Matt's Volleyball sand volleyball leagues in Lake Norman. Action shots, team photos, and championship celebrations.">
+<Layout title="Image Gallery | Matt's Volleyball" description="Photos from Matt's Volleyball sand volleyball leagues in Lake Norman. Find team photos in the Hall of Champions.">
   <!-- Hero -->
-  <PageHero title="Gallery" subtitle="Action shots, team photos, and championship celebrations." />
+  <PageHero title="Gallery" subtitle="Looking for team photos?" />
 
   <section class="py-12 md:py-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <p class="text-center text-ocean-600/60 mb-12 max-w-xl mx-auto">
-        Photos will be migrated from our WordPress site. Check back soon for all the action!
-      </p>
-      <GalleryGrid count={16} />
+    <div class="text-center px-4">
+      <a href="/champions/" class="btn-primary">Browse the Hall of Champions</a>
     </div>
   </section>
 

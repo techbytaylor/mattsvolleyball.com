@@ -1,4 +1,5 @@
 ---
+import LeagueLoadError from '../../components/LeagueLoadError.astro';
 import LoadingSkeleton from '../../components/LoadingSkeleton.astro';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -50,6 +51,7 @@ import { ACTIVE_SEASON_LABEL } from '../../lib/seasonConfig';
       </div>
 
       <!-- Loading State -->
+      <LeagueLoadError resource="this team’s games" />
       <LoadingSkeleton id="team-loading" label="Loading schedule" rows={4} />
 
       <!-- Empty State -->
@@ -193,8 +195,9 @@ import { ACTIVE_SEASON_LABEL } from '../../lib/seasonConfig';
     const res = await fetch(EVENTS_API, { method: 'POST', body });
     if (!res.ok) throw new Error(`Events request failed: ${res.status}`);
     const json = await res.json();
+    if (!Array.isArray(json.data)) throw new Error('Invalid events response');
 
-    const all: GameEvent[] = (json.data || []).map((row: Record<string, string | number>) => ({
+    const all: GameEvent[] = json.data.map((row: Record<string, string | number>) => ({
       date: row['0'] as string,
       time: row['1'] as string,
       home: stripHtml(row['3'] as string),
@@ -296,7 +299,11 @@ import { ACTIVE_SEASON_LABEL } from '../../lib/seasonConfig';
     container.innerHTML = html;
   }
 
+  const loadError = document.getElementById('league-error')!;
+  document.getElementById('league-retry')!.addEventListener('click', loadGames);
+
   async function loadGames() {
+    loadError.classList.add('hidden');
     const loading = document.getElementById('team-loading')!;
     const container = document.getElementById('games-container')!;
     const empty = document.getElementById('team-empty')!;
@@ -313,7 +320,7 @@ import { ACTIVE_SEASON_LABEL } from '../../lib/seasonConfig';
     } catch {
       if (seq !== loadSeq) return;
       loading.classList.add('hidden');
-      empty.classList.remove('hidden');
+      loadError.classList.remove('hidden');
     }
   }
 

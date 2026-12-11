@@ -1,4 +1,5 @@
 ---
+import LeagueLoadError from '../../components/LeagueLoadError.astro';
 import LoadingSkeleton from '../../components/LoadingSkeleton.astro';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -54,12 +55,14 @@ import {
       </div>
 
       <!-- Loading State -->
+      <LeagueLoadError resource="scores" />
       <LoadingSkeleton id="scores-loading" label="Loading scores" rows={4} />
 
       <!-- Empty State -->
       <div id="scores-empty" class="text-center py-12 hidden">
         <ClipboardList class="w-12 h-12 text-sand-400 mx-auto mb-3" />
         <p class="text-ocean-600/70">No recent scores found.</p>
+        <button type="button" id="clear-filters" class="hidden mt-3 underline text-ocean-700">Clear filters</button>
       </div>
 
       <!-- Scores Container -->
@@ -141,8 +144,9 @@ import {
     const res = await fetch(API_URL, { method: 'POST', body });
     if (!res.ok) throw new Error(`Scores request failed: ${res.status}`);
     const json = await res.json();
+    if (!Array.isArray(json.data)) throw new Error('Invalid events response');
 
-    return (json.data || []).map((row: Record<string, string | number>) => ({
+    return json.data.map((row: Record<string, string | number>) => ({
       date: row['0'] as string,
       time: row['1'] as string,
       home: stripHtml(row['3'] as string),
@@ -178,6 +182,9 @@ import {
 
     if (games.length === 0) {
       container.classList.add('hidden');
+      const filtered = !!searchQuery || currentDivision !== 'all';
+      empty.querySelector('p')!.textContent = filtered ? 'No scores match these filters.' : 'No recent scores found.';
+      document.getElementById('clear-filters')!.classList.toggle('hidden', !filtered);
       empty.classList.remove('hidden');
       return;
     }
@@ -229,7 +236,9 @@ import {
     container.innerHTML = html;
   }
 
+  let dataReady = false;
   function filterAndRender() {
+    if (!dataReady) return;
     let filtered = allGames;
     if (currentDivision !== 'all') {
       filtered = filtered.filter((g) => g.divisionId === currentDivision);
@@ -243,7 +252,12 @@ import {
     render(filtered);
   }
 
+  const loadError = document.getElementById('league-error')!;
+  document.getElementById('league-retry')!.addEventListener('click', loadScores);
+
   async function loadScores() {
+    dataReady = false;
+    loadError.classList.add('hidden');
     const loading = document.getElementById('scores-loading')!;
     const container = document.getElementById('scores-container')!;
     const empty = document.getElementById('scores-empty')!;
@@ -254,11 +268,13 @@ import {
 
     try {
       allGames = await fetchAllScores();
+      dataReady = true;
       filterAndRender();
       setSyncStamp('scores-sync');
     } catch {
       loading.classList.add('hidden');
-      empty.classList.remove('hidden');
+      dataReady = false;
+      loadError.classList.remove('hidden');
     }
   }
 
@@ -274,6 +290,13 @@ import {
 
   // Team search
   const searchInput = document.getElementById('team-search') as HTMLInputElement;
+  document.getElementById('clear-filters')!.addEventListener('click', () => {
+    searchInput.value = '';
+    searchQuery = '';
+    document.querySelector<HTMLButtonElement>('#division-tabs [data-division="all"]')!.click();
+    filterAndRender();
+    searchInput.focus();
+  });
   searchInput.addEventListener('input', () => {
     searchQuery = searchInput.value;
     filterAndRender();

@@ -7,7 +7,7 @@ import FindYourNight from '../components/FindYourNight.astro';
 import { getChampions } from '../lib/champions';
 import { getRegistrationData, formatDate, formatFullDate, getDayFromName } from '../lib/registration';
 import { REGISTRATION_PAGE_URL, UPCOMING_SEASON_ID, UPCOMING_SEASON_LABEL, UPCOMING_REG_OPEN_DATETIME, UPCOMING_SEASON_START_LABEL, UPCOMING_REGULAR_SEASON_WEEKS, HAS_UPCOMING_SEASON_STARTED, hasEtDatetimePassed, NEXT_NEXT_SEASON_LABEL, ACTIVE_SEASON_LABEL, IS_OFFSEASON, springSeasonAt } from '../lib/seasonConfig';
-import { Beer, UtensilsCrossed, Umbrella, Music, Users, CalendarDays, Heart, Volleyball } from '@lucide/astro';
+import { Beer, UtensilsCrossed, Umbrella, Music, Volleyball } from '@lucide/astro';
 import { GROUPME_MAIN_URL, GROUPME_ICON_PATH } from '../lib/community';
 import type { RegCard } from '../lib/registration';
 
@@ -65,7 +65,7 @@ const heroPromoText = hasOpenRegistration
   : heroRegStatus === 'coming-soon' && heroSeasonLabel
     ? `${heroSeasonLabel} registration opens ${formatFullDate(heroEarliestOpen)}.`
     : heroRegStatus === 'in-progress' && heroSeasonLabel
-      ? `Schedules are live. Check the matchups and join the action.`
+      ? `Check the schedule for your next match and court.`
       : 'League updates land here first.';
 const seasonDatesLine = UPCOMING_SEASON_START_LABEL
   ? `Season starts ${UPCOMING_SEASON_START_LABEL} · Runs for ${UPCOMING_REGULAR_SEASON_WEEKS} weeks plus playoffs.`
@@ -107,7 +107,7 @@ const heroDatesText = IS_OFFSEASON
     </div>
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12 md:pt-28 md:pb-16 text-center">
       <p class="text-coral-400 font-bold text-sm md:text-base uppercase tracking-widest mb-4">
-        Lake Norman's Premier Sand Volleyball League
+        Coed sand volleyball in Lake Norman
       </p>
       <h1 class="font-display font-black text-4xl sm:text-5xl md:text-7xl mb-6 leading-tight" data-home-hero-heading>
         {IS_OFFSEASON ? (
@@ -131,7 +131,7 @@ const heroDatesText = IS_OFFSEASON
         </Fragment>)}
       </h1>
       <p class="text-white/80 text-lg md:text-xl max-w-2xl mx-auto mb-4">
-        Get ready to dig, dive, and dominate with Matt's Volleyball - home to the hottest coed sand volleyball leagues in the Lake Norman area!
+        Play 4v4 on Tuesdays or Thursdays, or sign up solo for Wednesday Shuffle. All leagues are for adults 21 and older.
       </p>
       <p class="text-coral-400 text-xl md:text-2xl font-bold max-w-2xl mx-auto mb-8" data-home-hero-promo>
         {IS_OFFSEASON ? offseasonPromo : heroPromoText}
@@ -228,12 +228,12 @@ const heroDatesText = IS_OFFSEASON
   <section class="pt-4 pb-12 md:pt-6 md:pb-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto text-center">
-        <h2 class="section-heading">Welcome to Matt's Volleyball</h2>
+        <h2 class="section-heading">Where we play</h2>
         <p class="text-ocean-600/80 text-lg leading-relaxed mb-6">
           We play at Saeed's Bar &amp; Grill in Cornelius and Blythe Landing in Huntersville, with leagues running spring through fall on weeknights.
         </p>
         <p class="text-ocean-600/80 text-lg leading-relaxed">
-          Our leagues are social first, volleyball second. All skill levels welcome - whether you're a seasoned player or picking up a volleyball for the first time.
+          Coming on your own? In <a class="underline" href="/leagues/shuffle/">Wednesday Shuffle</a>, we build teams from the players who check in each week. You’ll get to know new teammates as the season goes on.
         </p>
       </div>
     </div>
@@ -243,70 +243,39 @@ const heroDatesText = IS_OFFSEASON
   {!IS_OFFSEASON && <UpcomingGames />}
   <FindYourNight regByDay={regByDay} registrationKnown={registrationKnown} offseasonNote={IS_OFFSEASON ? offseasonSignupNote : undefined} />
 
-  <!-- Why Play Here -->
-  <section class="py-12 md:py-16 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="section-heading text-center mb-4">Why Play Here?</h2>
-      <p class="section-subheading text-center mb-12">More than just volleyball. It's a community.</p>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        <div class="text-center p-8">
-          <div class="w-14 h-14 bg-sand-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Users class="w-7 h-7 text-ocean-600" />
-          </div>
-          <h3 class="font-display font-bold text-lg text-ocean-600 mb-2">Inclusive Leagues</h3>
-          <p class="text-ocean-600/70 text-sm leading-relaxed">Choose your preferred play style, from casual fun to competitive matches.</p>
-        </div>
-        <div class="text-center p-8">
-          <div class="w-14 h-14 bg-sand-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <CalendarDays class="w-7 h-7 text-ocean-600" />
-          </div>
-          <h3 class="font-display font-bold text-lg text-ocean-600 mb-2">Regular Gamedays</h3>
-          <p class="text-ocean-600/70 text-sm leading-relaxed">Join us throughout the week for your dose of beach volleyball excitement.</p>
-        </div>
-        <div class="text-center p-8">
-          <div class="w-14 h-14 bg-sand-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Heart class="w-7 h-7 text-ocean-600" />
-          </div>
-          <h3 class="font-display font-bold text-lg text-ocean-600 mb-2">Supportive Community</h3>
-          <p class="text-ocean-600/70 text-sm leading-relaxed">Make new friends, build lasting memories, and celebrate the spirit of the game.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- What to Expect -->
   <section class="py-12 md:py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="section-heading text-center mb-4">What to Expect</h2>
-      <p class="section-subheading text-center mb-12">It's not just volleyball. It's the full experience.</p>
+      <h2 class="section-heading text-center mb-4">Game nights at Saeed’s</h2>
+      <p class="section-subheading text-center mb-12">Friends and family are welcome to watch from the sidelines.</p>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="card p-6 text-center">
           <div class="w-12 h-12 bg-sand-200 rounded-xl flex items-center justify-center mx-auto mb-4">
             <Beer class="w-6 h-6 text-ocean-600" />
           </div>
           <h3 class="font-display font-bold text-lg text-ocean-600 mb-2">Drinks</h3>
-          <p class="text-ocean-600/70 text-sm leading-relaxed">Raise a toast to victory with handcrafted cocktails and curated beer selection, elevating your sand volleyball experience with every sip.</p>
+          <p class="text-ocean-600/70 text-sm leading-relaxed">Grab a drink at the bar between matches.</p>
         </div>
         <div class="card p-6 text-center">
           <div class="w-12 h-12 bg-sand-200 rounded-xl flex items-center justify-center mx-auto mb-4">
             <UtensilsCrossed class="w-6 h-6 text-ocean-600" />
           </div>
           <h3 class="font-display font-bold text-lg text-ocean-600 mb-2">Food</h3>
-          <p class="text-ocean-600/70 text-sm leading-relaxed">Savor delicious bites from Saeed's diverse menu, offering a range of tasty treats to satisfy your cravings between sets.</p>
+          <p class="text-ocean-600/70 text-sm leading-relaxed">Come early for dinner or order a bite after your game.</p>
         </div>
         <div class="card p-6 text-center">
           <div class="w-12 h-12 bg-sand-200 rounded-xl flex items-center justify-center mx-auto mb-4">
             <Umbrella class="w-6 h-6 text-ocean-600" />
           </div>
           <h3 class="font-display font-bold text-lg text-ocean-600 mb-2">Courtside Seating</h3>
-          <p class="text-ocean-600/70 text-sm leading-relaxed">Experience the action up close where you can feel the energy of the game and cheer on your favorite teams.</p>
+          <p class="text-ocean-600/70 text-sm leading-relaxed">Take a seat by the sand and watch either court.</p>
         </div>
         <div class="card p-6 text-center">
           <div class="w-12 h-12 bg-sand-200 rounded-xl flex items-center justify-center mx-auto mb-4">
             <Music class="w-6 h-6 text-ocean-600" />
           </div>
           <h3 class="font-display font-bold text-lg text-ocean-600 mb-2">Music</h3>
-          <p class="text-ocean-600/70 text-sm leading-relaxed">Groove to <a href="/playlists/" class="text-ocean-500 hover:text-ocean-700 font-medium transition-colors">curated playlists</a> keeping the atmosphere lively and energized throughout the games.</p>
+          <p class="text-ocean-600/70 text-sm leading-relaxed"><a href="/playlists/" class="text-ocean-700 underline">Listen to our courtside playlists</a> on Spotify.</p>
         </div>
       </div>
     </div>
@@ -560,7 +529,7 @@ const heroDatesText = IS_OFFSEASON
   <section class="py-12 md:py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
       <h2 class="section-heading mb-4">Connect on Social</h2>
-      <p class="section-subheading mb-10">Stay in the loop. Join the conversation.</p>
+      <p class="section-subheading mb-10">Join GroupMe for game-day updates or follow us for league photos and news.</p>
       <div class="flex flex-wrap justify-center gap-4">
         <a
           href="https://www.facebook.com/groups/mattsvolleyball/"
@@ -597,7 +566,7 @@ const heroDatesText = IS_OFFSEASON
   <section class="py-12 md:py-16 bg-sand-200">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
       <h2 class="font-display font-extrabold text-3xl md:text-4xl text-ocean-600 mb-4">
-        Don't miss out!
+        League registration
       </h2>
       {IS_OFFSEASON ? (
         <Fragment>
@@ -611,7 +580,7 @@ const heroDatesText = IS_OFFSEASON
       ) : (
         <Fragment>
           <p class="text-ocean-600/80 text-lg mb-8">
-            Sign up now and serve up some excitement with us.
+            Check which nights are open for registration.
           </p>
           <a
             href={REGISTRATION_PAGE_URL}
