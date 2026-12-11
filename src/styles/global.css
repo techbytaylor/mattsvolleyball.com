@@ -1,8 +1,48 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss" source(none);
+@source "../";
+
+@theme {
+  --color-sand-50: #F7F6F3;
+  --color-sand-100: #F0EEEA;
+  --color-sand-200: #E8E6E1;
+  --color-sand-300: #DAD8D2;
+  --color-sand-400: #C2BFB8;
+  --color-sand-500: #A5A29B;
+  --color-sand-600: #87847D;
+  --color-ocean-500: #64748B;
+  --color-ocean-600: #4B5563;
+  --color-ocean-700: #363133;
+  --color-ocean-800: #231F20;
+  --color-ocean-900: #171415;
+  --color-coral-400: #CD5844;
+  --color-coral-500: #BB4430;
+  --color-coral-600: #A13926;
+  --color-coral-700: #87301F;
+  --radius-none: 0;
+  --radius-sm: 1px;
+  --radius: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+  --radius-full: 9999px;
+  --font-sans: "Inter Variable", Inter, system-ui, -apple-system, sans-serif;
+  --font-display: "Montserrat Variable", Montserrat, system-ui, sans-serif;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --blur-sm: 4px;
+}
 
 @layer base {
+  /* Preserve the v3 border and clickable control defaults. */
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  button:enabled, [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
@@ -57,7 +97,7 @@
   }
 
   .img-placeholder {
-    @apply bg-gradient-to-br from-sand-200 via-sand-300 to-sand-400
+    @apply bg-linear-to-br from-sand-200 via-sand-300 to-sand-400
            flex items-center justify-center text-sand-600/50;
   }
 

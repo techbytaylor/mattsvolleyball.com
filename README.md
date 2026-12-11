@@ -4,8 +4,9 @@ Coed sand volleyball leagues in the Lake Norman area, NC. Built with Astro, Tail
 
 ## Tech Stack
 
-- **Astro** (static output)
-- **Tailwind CSS** with custom sand/ocean/coral palette
+- **Node.js 24** (run `nvm use` and `npm ci` from the repo root)
+- **Astro 7** (static output)
+- **Tailwind CSS 4** via the Vite plugin, with theme tokens in `src/styles/global.css`
 - **Cloudflare Pages** for hosting, plus Pages Functions for a small live registration API
 - **Cloudflare R2** for image storage
 - **Formspree** for contact form
@@ -15,7 +16,8 @@ Coed sand volleyball leagues in the Lake Norman area, NC. Built with Astro, Tail
 ## Getting Started
 
 ```bash
-npm install
+nvm use
+npm ci
 npm run dev      # Start dev server
 npm run build    # Build to dist/
 npm run preview  # Preview production build

@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
@@ -57,15 +58,13 @@ export default defineConfig({
     defaultStrategy: 'hover',
   },
   vite: {
+    plugins: [tailwindcss()],
     // Pins the date-driven season switches in src/lib/seasonConfig.ts to the
     // build, in the server render and the browser bundle alike.
     define: {
       __BUILD_TIME__: JSON.stringify(Date.now()),
     },
-    // Vite 8 targets Safari 16.4+ by default: it writes breakpoints as
-    // `@media (width>=640px)`, which older Safari ignores (so an older iPad
-    // or Mac gets the phone layout), and lets newer JS syntax through. Keep
-    // the targets Vite used before Astro 7.
+    // Keep the existing JavaScript targets. Tailwind 4 CSS requires modern browsers.
     build: {
       target: ['edge88', 'firefox78', 'chrome87', 'safari14'],
     },
