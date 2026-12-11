@@ -30,24 +30,24 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
           <ul class="space-y-4 text-ocean-700 leading-relaxed list-none pl-0">
             <li class="flex items-start gap-3">
               <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>Start at the scheduled time or as soon as the previous match clears the court. The first team with its full roster on the court chooses whether to serve or which side to take. If both teams are ready at the same time, play rock, paper, scissors to decide who chooses.</span>
+              <span>Start at the scheduled time or as soon as the previous match clears the court. The first team with its full roster on the court chooses serve or side. If both teams are ready at the same time, or neither has a full roster, play rock, paper, scissors to decide who chooses.</span>
             </li>
 
             <li>
               <div class="bg-ocean-600/5 border-l-4 border-ocean-500 px-5 py-4 rounded-r-lg">
                 <p class="font-semibold text-ocean-800 mb-2">Match time limit</p>
-                <p>The <strong>one-hour limit</strong> starts at the scheduled time, even if the court opens late. For a 6:30 PM match, stop at <strong>7:30 PM</strong>. Record the score as it stands and clear the court, even if a set is unfinished. There’s no extra time.</p>
+                <p>Plan on one hour per match. A 6:30 PM match normally ends at 7:30 PM. If a match is allowed to run late, all later matches that night get the same flexibility. When time is called, record the current score, even for an unfinished set. If the score is tied, record a tie.</p>
               </div>
             </li>
 
             <li class="flex items-start gap-3">
               <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span><strong>Game time is forfeit time.</strong> If the court is available, start on time with the players present. Don’t wait for late teammates.</span>
+              <span><strong>Short a player?</strong> There’s no minimum team size as long as you meet the <a class="underline" href="#female-rotation-requirement">on-court requirement for your format</a>. If you can’t meet it at game time, talk with the other captain before declaring a forfeit. For example, both captains can agree to let three men start while a woman on their team is on the way.</span>
             </li>
 
             <li class="flex items-start gap-3">
               <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-              <span>The first team to <strong>21 points</strong> wins the set. A 21–20 score counts as a win. Two sets win the match. During the regular season, play all three sets even if one team wins the first two, subject to the one-hour limit.</span>
+              <span>The first team to <strong>21 points</strong> wins the set. A 21–20 score counts as a win. Two sets win the match. During the regular season, play all three sets even if one team wins the first two, as time allows.</span>
             </li>
 
             <li class="flex items-start gap-3">
@@ -396,11 +396,11 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
                 </li>
                 <li class="flex items-start gap-3">
                   <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-                  <span><strong>Playoff subs require approval.</strong> Submit requests by <strong>2:00 PM on playoff day</strong>. The proposed sub and the player they are replacing must be named in the poll.</span>
+                  <span><strong>Playoff subs require approval.</strong> Post the request in the captains’ GroupMe chat by <strong>2:00 PM on playoff day</strong>. Name the sub and the player they’re replacing. The night directors will create a poll for the other captains from that night to approve or deny the request.</span>
                 </li>
                 <li class="flex items-start gap-3">
                   <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
-                  <span><strong>Only captains from that league night vote.</strong> A majority of votes cast determines approval. The league directors may break a tie. If most captains do not vote, the league directors make the final decision.</span>
+                  <span><strong>Only the other captains from that league night vote.</strong> A majority of votes cast determines approval. The league directors may break a tie. If most captains do not vote, the league directors make the final decision.</span>
                 </li>
                 <li class="flex items-start gap-3">
                   <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-ocean-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19.04 4.85C17.34 3.2 15.33 2.25 13 2v3.62l9 5.18c-.28-2.3-1.27-4.3-2.96-5.95M12 22c3.44 0 6.16-1.38 8.17-4.14L17.06 16l-8.99 5.2c1.25.53 2.57.8 3.93.8m1-10.59l8.15 4.66c.44-.94.73-1.93.85-2.96l-9-5.18zm-9.12 6.4c.66.91 1.38 1.65 2.17 2.19l8.99-5.1L12 13.15zM11.04 2C10 2.09 9 2.36 8 2.8v10.35l3.04-1.74zM2 12c0 1.39.3 2.77.89 4.12L6 14.28V4c-2.67 2-4 4.65-4 8"/></svg>
@@ -447,7 +447,7 @@ import { GROUPME_MAIN_URL } from '../../lib/community';
         href="/leagues/"
         class="btn-primary"
       >
-        View Leagues & Sign Up
+        View Leagues
       </a>
       <p class="mt-8 text-ocean-700/80">
         Every player also agrees to our <a href="/terms/" class="text-ocean-600 font-semibold underline hover:text-ocean-500">Code of Conduct & Terms</a>.

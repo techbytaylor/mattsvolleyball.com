@@ -68,7 +68,8 @@ const gradientClass = dayColors[day] || 'from-ocean-500 to-ocean-600';
       {price && (
         <div class="text-right">
           <span class="font-display font-extrabold text-2xl">{price}</span>
-          <p class="text-white/70 text-xs">per player</p>
+          <p class="text-white/70 text-xs">per player + processing fees</p>
+          <p class="text-white text-xs">21+ at Saeed’s</p>
         </div>
       )}
     </div>
@@ -83,6 +84,11 @@ const gradientClass = dayColors[day] || 'from-ocean-500 to-ocean-600';
       )}
     </p>
 
+    {format === '4v4' && (
+      <p class="mb-4 text-sm text-ocean-700">
+        <a class="underline" href="/rules/skill-levels/">Compare divisions</a> · <a class="underline" href="/rules/#the-game">Playing short</a>
+      </p>
+    )}
     {highlight && (
       <div class="bg-sand-100 border-l-4 border-coral-500 px-4 py-3 rounded-r-lg mb-4">
         <p class="text-sm text-ocean-700 font-medium">{highlight}</p>
@@ -101,7 +107,11 @@ const gradientClass = dayColors[day] || 'from-ocean-500 to-ocean-600';
     </ul>
 
     <!-- Registration CTA -->
-    <div class="reg-cta space-y-3">
+    <div class="reg-cta space-y-3"
+      data-registration-night={offseasonNote ? undefined : day}
+      data-night-url={cardRegistrationUrl}
+      data-known={String(registrationKnown)}
+    >
       {offseasonNote ? (
         <span class="block text-center w-full py-2 rounded-lg bg-sand-200 text-ocean-600/70 font-semibold text-sm">
           {offseasonNote}
@@ -167,9 +177,8 @@ const gradientClass = dayColors[day] || 'from-ocean-500 to-ocean-600';
           target="_blank"
           rel="noopener noreferrer"
           class="btn-primary text-center w-full"
-          data-cta-type="sign-up"
         >
-          Sign Up for {day} Now
+          Check {day} availability on TeamLinkt
         </a>
       )}
       {!offseasonNote && hasNightCap && anyRegOpen && (

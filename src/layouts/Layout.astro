@@ -16,7 +16,7 @@ interface Props {
 }
 
 const r2Base = import.meta.env.PUBLIC_R2_BASE_URL || '';
-const { title, noindex = false, description = "Matt's Volleyball offers coed sand volleyball leagues for adults 21 and older in Lake Norman. Play spring through fall at Saeed's Bar & Grill in Cornelius and Blythe Landing in Huntersville." } = Astro.props;
+const { title, noindex = false, description = "Matt's Volleyball offers coed sand volleyball leagues in Lake Norman. Play spring through fall at Saeed's Bar & Grill in Cornelius and Blythe Landing in Huntersville." } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
 

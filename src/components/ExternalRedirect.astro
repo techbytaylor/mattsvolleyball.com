@@ -2,9 +2,10 @@
 interface Props {
   url: string;
   title?: string;
+  label?: string;
 }
 
-const { url, title = "Redirecting..." } = Astro.props;
+const { url, label, title = "Redirecting..." } = Astro.props;
 ---
 
 <html lang="en">
@@ -14,6 +15,6 @@ const { url, title = "Redirecting..." } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
-    <p>Redirecting to <a href={url}>{url}</a>...</p>
+    <p><a href={url}>{label ?? url}</a></p>
   </body>
 </html>

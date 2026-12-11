@@ -3,71 +3,25 @@ import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 ---
 
-<Layout title="Skill Levels | Matt's Volleyball" description="Understand the skill level classifications at Matt's Volleyball. From beginner/recreational to advanced competitive play.">
-  <!-- Hero -->
-  <PageHero title="Skill Levels" subtitle="Find the right division for your experience level." />
-
+<Layout title="Choosing a Division | Matt's Volleyball" description="Compare the rules for Recreational and Competitive 4v4 and find out how to play Shuffle.">
+  <PageHero title="Choosing a Division" subtitle="The biggest difference is how strictly we call ball handling." />
   <section class="py-12 md:py-20">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="space-y-8">
-
-        <!-- Beginner -->
-        <div class="card overflow-hidden">
-          <div class="bg-gradient-to-r from-sand-400 to-sand-500 p-6 text-white">
-            <h2 class="font-display font-extrabold text-2xl">Beginner / Recreational</h2>
-            <p class="text-white/90 font-semibold text-lg">C Level</p>
-          </div>
-          <div class="p-6 md:p-8">
-            <p class="text-ocean-700 leading-relaxed">
-              This level is for players who are new to the game or have limited experience. Participants at this level are still developing basic skills such as passing, serving, and hitting.
-            </p>
-          </div>
-        </div>
-
-        <!-- Intermediate -->
-        <div class="card overflow-hidden">
-          <div class="bg-gradient-to-r from-ocean-500 to-ocean-600 p-6 text-white">
-            <h2 class="font-display font-extrabold text-2xl">Intermediate</h2>
-            <p class="text-white/90 font-semibold text-lg">B / BB Level</p>
-          </div>
-          <div class="p-6 md:p-8">
-            <p class="text-ocean-700 leading-relaxed">
-              Intermediate players have a solid understanding of the game and can execute basic skills consistently. They may have a few years of experience and are working on refining their techniques and strategic understanding.
-            </p>
-          </div>
-        </div>
-
-        <!-- Advanced -->
-        <div class="card overflow-hidden">
-          <div class="bg-gradient-to-r from-coral-500 to-coral-600 p-6 text-white">
-            <h2 class="font-display font-extrabold text-2xl">Advanced</h2>
-            <p class="text-white/90 font-semibold text-lg">A Level</p>
-          </div>
-          <div class="p-6 md:p-8">
-            <p class="text-ocean-700 leading-relaxed">
-              Advanced players have a high level of skill and experience. They possess good ball control, can execute advanced techniques, and have a deep understanding of the game's strategy. This level often includes competitive players who may have participated in higher-level tournaments.
-            </p>
-          </div>
-        </div>
-
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-ocean-700 leading-relaxed">
+      <p class="mb-8">Both divisions play coed 4v4 and call their own games. Letter ratings like C, B, BB and A vary between leagues. Choose the rules your team wants to play by.</p>
+      <div class="grid gap-6 md:grid-cols-2">
+        <section class="card p-6">
+          <h2 class="section-heading">Recreational</h2>
+          <p>Play by the standard league rules. This is a good fit if you’re learning to pass a serve or want to play without the extra restrictions on sets, tips and receiving.</p>
+          <a href="/rules/#the-game" class="inline-block mt-4 underline">Read the standard rules</a>
+        </section>
+        <section class="card p-6">
+          <h2 class="section-heading">Competitive</h2>
+          <p>Choose this division if your team wants stricter calls. Hand sets must be clean, you can’t hand set over the net, and open-handed tips are faults.</p>
+          <a href="/rules/#extra-rules-for-competitive-divisions" class="inline-block mt-4 underline">Read the competitive rules</a>
+        </section>
       </div>
-
-      <div class="mt-12 bg-sand-100 rounded-2xl p-6 md:p-8 border border-sand-200">
-        <p class="text-ocean-600/80 leading-relaxed text-sm">
-          These skill levels are generalizations, and the specific criteria for each level can vary between different organizations, leagues, or tournaments. Players may also progress through these levels as they improve their skills and gain more experience in competitive play.
-        </p>
-      </div>
+      <p class="mt-8">Playing solo? Sign up individually for either division and we’ll place you on a team. For different teammates each week, try <a href="/leagues/shuffle/" class="underline">Shuffle</a>.</p>
     </div>
   </section>
-
-  <!-- CTA -->
-  <section class="py-16 md:py-20 bg-sand-200">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <p class="text-ocean-600/80 text-lg mb-6">Not sure where you fit? No worries. All levels are welcome.</p>
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <a href="/leagues/" class="btn-primary">View Leagues</a>
-        <a href="/rules/" class="btn-secondary">Read the Rules</a>
-      </div>
-    </div>
-  </section>
+  <div class="pb-12 text-center"><a href="/leagues/" class="btn-primary">View Leagues</a></div>
 </Layout>

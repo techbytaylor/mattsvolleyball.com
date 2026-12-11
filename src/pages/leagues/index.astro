@@ -1,14 +1,14 @@
 ---
+import RegistrationAction from '../../components/RegistrationAction.astro';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
-import LeagueCard from '../../components/LeagueCard.astro';
+import FindYourNight from '../../components/FindYourNight.astro';
+import { GROUPME_MAIN_URL } from '../../lib/community';
 import FAQAccordion from '../../components/FAQAccordion.astro';
-import { getRegistrationData, formatDate, formatFullDate, getDayFromName } from '../../lib/registration';
-import { REGISTRATION_PAGE_URL, UPCOMING_SEASON_ID, UPCOMING_SEASON_LABEL, UPCOMING_REG_OPEN_DATETIME, UPCOMING_SEASON_START_LABEL, HAS_UPCOMING_SEASON_STARTED, hasEtDatetimePassed } from '../../lib/seasonConfig';
-import type { RegCard } from '../../lib/registration';
+import { getRegistrationData, formatDate, formatFullDate } from '../../lib/registration';
+import { IS_OFFSEASON, UPCOMING_SEASON_ID, UPCOMING_SEASON_LABEL, UPCOMING_REG_OPEN_DATETIME, UPCOMING_SEASON_START_LABEL, HAS_UPCOMING_SEASON_STARTED, hasEtDatetimePassed } from '../../lib/seasonConfig';
 
-const { seasonLabel, regStatus, seasonDates, earliestOpen, openRegNextClose, openRegCloseDatesDiffer, regCards, hasOpenRegistration, openRegUrl, openRegIsExternal, openRegDay, registrationKnown } = await getRegistrationData({ preferredSeasonId: UPCOMING_SEASON_ID });
-const REG_PAGE = REGISTRATION_PAGE_URL;
+const { seasonLabel, regStatus, seasonDates, earliestOpen, openRegNextClose, openRegCloseDatesDiffer, regCards, hasOpenRegistration, openRegDay, registrationKnown } = await getRegistrationData({ preferredSeasonId: UPCOMING_SEASON_ID });
 
 // Hero status, mirroring the homepage: the season's first game day wins, then
 // live TeamLinkt data when the upcoming season's forms are public, then a
@@ -17,44 +17,34 @@ const REG_PAGE = REGISTRATION_PAGE_URL;
 // revert needed).
 const showComingSoon = !seasonLabel && UPCOMING_REG_OPEN_DATETIME !== '' && !hasEtDatetimePassed(UPCOMING_REG_OPEN_DATETIME);
 
-const heroRegStatus = HAS_UPCOMING_SEASON_STARTED
+const heroRegStatus = IS_OFFSEASON && !hasOpenRegistration ? 'closed' : HAS_UPCOMING_SEASON_STARTED
   ? 'in-progress'
   : seasonLabel ? regStatus : showComingSoon ? 'coming-soon' : regStatus;
 const heroSeasonLabel = HAS_UPCOMING_SEASON_STARTED
   ? UPCOMING_SEASON_LABEL
   : seasonLabel || (showComingSoon ? UPCOMING_SEASON_LABEL : '');
 const heroEarliestOpen = seasonLabel ? earliestOpen : showComingSoon ? UPCOMING_REG_OPEN_DATETIME : earliestOpen;
-const heroRegisterUrl = hasOpenRegistration && openRegIsExternal ? openRegUrl : REG_PAGE;
-const heroRegisterTarget = openRegIsExternal ? '_blank' : undefined;
-
-// Group registration entries by day for the league cards
-const regByDay: Record<string, RegCard[]> = {};
-for (const card of regCards) {
-  const day = getDayFromName(card.name);
-  if (!regByDay[day]) regByDay[day] = [];
-  regByDay[day].push(card);
-}
 
 const faqItems = [
   { question: 'What equipment do I need?', answer: 'Bring athletic attire suitable for playing in sand. Mikasa volleyballs are provided, but you\'re welcome to bring your own.' },
   { question: 'Is it beginner-friendly?', answer: 'Absolutely! Matt\'s Volleyball caters to players of all skill levels, including beginners. We have recreational divisions specifically designed for newer players.' },
-  { question: 'How do I form a team?', answer: 'You can create your own team and invite friends, or sign up as an individual and we\'ll place you on a team. Either way, you\'ll have a great time.' },
-  { question: 'Can I join multiple teams?', answer: 'Yes! You can join multiple teams across different league nights. We do our best to avoid scheduling conflicts when possible.' },
-  { question: 'What time are the games?', answer: 'Choose your weekly day. Games start at 6:30, 7:30, or 8:30 PM. You\'ll receive your specific game time before the season starts.' },
-  { question: 'Is there an age requirement?', answer: 'Players must be at least 21 years old to participate in our leagues.' },
-  { question: 'How much does it cost?', answer: '$65 per player for Tuesday or Thursday, $55 per player for Wednesday, plus credit card processing fees. That covers the full regular season plus playoffs.' },
+  { question: 'How do I form a team?', answer: 'For 4v4, bring a team or register on your own. We guarantee individual registrants a spot on a team. For Shuffle, everyone signs up solo and gets a new team each week.' },
+  { question: 'Can I join multiple teams?', answer: 'Usually, yes. You can play on multiple teams, even on the same night, unless the registration listing says otherwise. Check the schedule for conflicts.' },
+  { question: 'What time are the games?', answer: 'Tuesday and Thursday 4v4 matches start at 6:30, 7:30 or 8:30 PM. For Wednesday Shuffle, check in by 6:30 PM. We make teams around 6:40 PM.' },
+  { question: 'Is there an age requirement?', answer: 'Saeed’s Bar & Grill requires players to be 21 or older. For other venues, check the event listing.' },
+  { question: 'How much does it cost?', answer: 'See Find Your Night above for the price per player. It covers the regular season and playoffs. Credit card processing fees are extra.' },
   { question: 'Are spectators allowed?', answer: 'Spectators are welcome and encouraged! Come out, grab some food and drinks, and enjoy the matches.' },
-  { question: 'What happens with bad weather?', answer: 'We have an inclement weather / rainout policy. Check our rules page or your TeamLinkt app for updates on any schedule changes.' },
+  { question: 'What happens with bad weather?', answer: 'Check the league GroupMe by 5 PM on game day for cancellations and later updates. Captains, please share the call with your team.', links: [{ href: GROUPME_MAIN_URL, label: 'League GroupMe' }, { href: '/rainout-info/', label: 'Rainouts and makeup games' }] },
 ];
 ---
 
-<Layout title="Leagues | Matt's Volleyball" description="Sand volleyball leagues for all skill levels in Lake Norman. Tuesday & Thursday 4v4 leagues, Wednesday shuffle league. Sign up today!">
+<Layout title="Leagues | Matt's Volleyball" description="Sand volleyball leagues for all skill levels in Lake Norman. Tuesday & Thursday 4v4 leagues, Wednesday Shuffle league.">
   <!-- Hero -->
   <PageHero>
     {heroRegStatus === 'open' && (
       <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-4 py-2 rounded-full font-bold text-sm mb-6">
         <span class="w-2 h-2 bg-green-400 rounded-full motion-safe:animate-pulse"></span>
-        Registration Open
+        Registration
       </div>
     )}
     {heroRegStatus === 'coming-soon' && (
@@ -80,7 +70,7 @@ const faqItems = [
     )}
 
     {heroRegStatus === 'open' && openRegNextClose && (
-      <p class="text-white/70 text-lg mb-8">
+      <p class="text-white/70 text-lg mb-8" data-registration-summary>
         {openRegCloseDatesDiffer
           ? `First deadline ${formatDate(openRegNextClose)} · Some leagues stay open longer`
           : `Registration closes ${formatDate(openRegNextClose)}`}
@@ -92,7 +82,7 @@ const faqItems = [
       </p>
     )}
     {heroRegStatus === 'in-progress' && (
-      <p class="text-white/70 text-lg mb-8">
+      <p class="text-white/70 text-lg mb-8" data-registration-summary>
         {hasOpenRegistration
           ? (openRegDay ? `Games are underway - ${openRegDay} is still taking signups!` : 'Games are underway - registration is still open!')
           : 'Games are underway!'}
@@ -100,7 +90,7 @@ const faqItems = [
     )}
     {heroRegStatus === 'closed' && heroSeasonLabel && (
       <p class="text-white/70 text-lg mb-8">
-        Check back for next season
+        Check back for next season’s dates.
       </p>
     )}
     {!heroSeasonLabel && (
@@ -109,84 +99,10 @@ const faqItems = [
       </p>
     )}
 
-    {heroRegStatus === 'open' && (
-      <a
-        href={heroRegisterUrl}
-        target={heroRegisterTarget}
-        rel="noopener noreferrer"
-        class="btn-primary text-lg"
-      >
-        Register Now
-      </a>
-    )}
-    {heroRegStatus !== 'open' && hasOpenRegistration && (
-      <a
-        href={openRegUrl}
-        target={openRegIsExternal ? '_blank' : undefined}
-        rel={openRegIsExternal ? 'noopener noreferrer' : undefined}
-        class="btn-primary text-lg"
-      >
-        {openRegDay ? `Sign Up for ${openRegDay}` : 'Sign Up'}
-      </a>
-    )}
+    <RegistrationAction cards={regCards} known={registrationKnown} />
   </PageHero>
 
-  <!-- League Cards -->
-  <section class="pb-16 md:pb-24">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
-        <LeagueCard
-          day="Tuesday"
-          format="4v4"
-          price="$65"
-          description="Requires 1 female minimum per team. Welcomes all skill levels, typically intermediate to competitive."
-          highlight="Two divisions: recreational and competitive with separate playoff nights."
-          registrationKnown={registrationKnown}
-          regEntries={regByDay['tuesday']}
-          details={[
-            '6 regular season games over 6 weeks plus a division-specific playoff night',
-            '1 game every week, no bye weeks',
-            'Game times: 6:30, 7:30, or 8:30 PM',
-            'Form your own team or join as individual',
-            'All skill levels welcome',
-          ]}
-        />
-        <LeagueCard
-          day="Wednesday"
-          format="Shuffle"
-          price="$55"
-          description="Social focus with volleyball secondary. Individual sign-ups with weekly team redrafts. Meet new people every week!"
-          link={{ href: '/leagues/shuffle/', label: 'Learn how shuffle works →' }}
-          highlight='Level Up format: winning teams advance and receive handicaps, keeping every match competitive.'
-          registrationKnown={registrationKnown}
-          regEntries={regByDay['wednesday']}
-          details={[
-            'Individual sign-ups. Teams re-drafted each week',
-            'Free prize raffles between games — checking in is your entry',
-            '6 weekly sessions plus playoffs',
-            'Approximately 2-hour sessions',
-            'All skill levels welcome',
-          ]}
-        />
-        <LeagueCard
-          day="Thursday"
-          format="4v4"
-          price="$65"
-          description="Requires 1 female minimum per team. Welcomes all skill levels, typically intermediate to competitive."
-          highlight="Two divisions: recreational and competitive with separate playoff nights."
-          registrationKnown={registrationKnown}
-          regEntries={regByDay['thursday']}
-          details={[
-            '6 regular season games over 6 weeks plus a division-specific playoff night',
-            '1 game every week, no bye weeks',
-            'Game times: 6:30, 7:30, or 8:30 PM',
-            'Form your own team or join as individual',
-            'All skill levels welcome',
-          ]}
-        />
-      </div>
-    </div>
-  </section>
+  <FindYourNight regCards={regCards} registrationKnown={registrationKnown} />
 
   <!-- FAQ -->
   <section class="py-16 md:py-24 bg-white">
@@ -200,19 +116,9 @@ const faqItems = [
   <section class="py-16 md:py-20 bg-sand-200">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
       <h2 class="font-display font-extrabold text-3xl text-ocean-600 mb-4">
-        Ready to play?
+        League schedule and registration
       </h2>
-      <p class="text-ocean-600/80 text-lg mb-8">
-        Sign up now and join the best sand volleyball community in Lake Norman.
-      </p>
-      <a
-        href={heroRegisterUrl}
-        target={heroRegisterTarget}
-        rel="noopener noreferrer"
-        class="btn-primary text-xl"
-      >
-        Register Now
-      </a>
+      <RegistrationAction cards={regCards} known={registrationKnown} />
     </div>
   </section>
 

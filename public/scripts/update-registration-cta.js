@@ -1,219 +1,85 @@
-/**
- * Dynamic Registration Status Updater
- * 
- * Fetches current registration status and updates CTA buttons across the site.
- * Automatically detects elements with data-cta-type and updates button text/href.
- * 
- * Usage in Astro:
- *   <script is:inline src="/scripts/update-registration-cta.js"></script>
- * 
- * HTML elements to mark:
- *   - data-cta-type="register-now"  → "Register Now" button
- *   - data-cta-type="sign-up"       → "Sign Up" text/button
- *   - data-cta-type="view-leagues"  → "View Leagues" fallback
- */
+// The build supplies usable links without JavaScript. A night may briefly
+// reopen between builds, so refresh availability without touching navigation.
+const originals = new WeakMap();
 
-async function updateRegistrationCTA() {
-  try {
-    const response = await fetch('/api/registration-status');
-    if (!response.ok) throw new Error(`API returned ${response.status}`);
-
-    const data = await response.json();
-    const { regStatus, seasonLabel, seasonDates, earliestOpen, latestClose, nextNextSeasonLabel, hasOpenRegistration } = data;
-
-    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-    }[char]));
-
-    // TeamLinkt dates arrive as 'YYYY-MM-DD HH:MM:SS'. Safari cannot parse the
-    // space-separated form, so swap in the ISO 'T' first.
-    const parseDate = (dateStr) => new Date(String(dateStr).replace(/^(\d{4}-\d{2}-\d{2}) /, '$1T'));
-
-    // Format dates for display
-    const formatDate = (dateStr) => {
-      if (!dateStr) return '';
-      const date = parseDate(dateStr);
-      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    };
-
-    const formatFullDate = (dateStr) => {
-      if (!dateStr) return '';
-      const date = parseDate(dateStr);
-      return date.toLocaleDateString('en-US', { 
-        weekday: 'long',
-        month: 'long', 
-        day: 'numeric' 
-      });
-    };
-
-    // The general registration page, matching REGISTRATION_PAGE_URL in
-    // src/lib/seasonConfig.ts. This file is served as-is, so it cannot import
-    // the config. The URL has no `cid`, so it never preselects one night and it
-    // never changes between seasons.
-    const REG_PAGE = data.registrationPageUrl
-      || 'https://app.teamlinkt.com/register/find/mattsvolleyball';
-
-    const updateHomeHero = () => {
-      const heroSection = document.querySelector('[data-hero-no-update]');
-      if (heroSection) return; // Skip if hero has intentional override
-      
-      const heading = document.querySelector('[data-home-hero-heading]');
-      const promo = document.querySelector('[data-home-hero-promo]');
-      const seasonDatesEl = document.querySelector('[data-home-hero-season-dates]');
-      const ctaGroup = document.querySelector('[data-home-hero-cta-group]');
-
-      if (heading) {
-        if (regStatus === 'open' && seasonLabel) {
-          heading.innerHTML = `Sign Up for<br><span class="text-coral-400">${escapeHtml(seasonLabel.toUpperCase())}!</span>`;
-        } else if (regStatus === 'coming-soon' && seasonLabel) {
-          heading.innerHTML = `<span class="text-coral-400">${escapeHtml(seasonLabel.toUpperCase())}</span><br>Is Coming!`;
-        } else if (regStatus === 'in-progress' && seasonLabel) {
-          heading.innerHTML = `<span class="text-coral-400">${escapeHtml(seasonLabel.toUpperCase())}</span><br>Is Underway!`;
-        } else if (regStatus === 'closed' && nextNextSeasonLabel) {
-          heading.innerHTML = `<span class="text-coral-400">${escapeHtml(nextNextSeasonLabel.toUpperCase())}</span><br>Is Coming!`;
-        } else {
-          heading.innerHTML = '<span class="text-coral-400">Lake Norman</span><br>Sand Volleyball';
-        }
-      }
-
-      if (promo) {
-        if (regStatus === 'open' && seasonLabel) {
-          promo.textContent = `${seasonLabel} registration is open now.`;
-        } else if (regStatus === 'coming-soon' && seasonLabel) {
-          promo.textContent = `${seasonLabel} registration opens ${formatFullDate(earliestOpen)}.`;
-        } else if (regStatus === 'in-progress' && seasonLabel) {
-          promo.textContent = `${seasonLabel} is underway.`;
-        } else {
-          promo.textContent = 'League updates land here first.';
-        }
-      }
-
-      if (seasonDatesEl) {
-        if (seasonDates?.start && seasonDates?.end) {
-          seasonDatesEl.textContent = `${seasonDates.start} – ${seasonDates.end}${regStatus === 'open' ? ` · Registration closes ${formatDate(latestClose)}` : ''}`;
-          seasonDatesEl.classList.remove('hidden');
-        } else {
-          seasonDatesEl.textContent = '';
-          seasonDatesEl.classList.add('hidden');
-        }
-      }
-
-      if (ctaGroup) {
-        ctaGroup.replaceChildren();
-
-        const createLink = ({ href, text, className, target, rel, disabled = false }) => {
-          const link = document.createElement('a');
-          link.href = href;
-          link.textContent = text;
-          link.className = className;
-          if (target) link.target = target;
-          if (rel) link.rel = rel;
-          if (disabled) {
-            link.setAttribute('aria-disabled', 'true');
-          }
-          return link;
-        };
-
-        if (regStatus === 'open') {
-          ctaGroup.append(
-            createLink({
-              href: REG_PAGE,
-              text: 'Register Now',
-              className: 'btn-primary text-xl py-4 px-10',
-              target: '_blank',
-              rel: 'noopener noreferrer',
-            }),
-            createLink({
-              href: '/leagues/',
-              text: 'View Leagues',
-              className: 'btn-secondary text-xl py-4 px-10',
-            }),
-          );
-        } else if (regStatus === 'coming-soon') {
-          ctaGroup.append(
-            createLink({
-              href: '#',
-              text: `Registration Opens ${formatFullDate(earliestOpen)}`,
-              className: 'inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-8 py-4 rounded-lg font-bold text-lg pointer-events-none opacity-75',
-              disabled: true,
-            }),
-          );
-        } else {
-          ctaGroup.append(
-            createLink({
-              href: '/leagues/',
-              text: 'View Leagues',
-              className: 'btn-primary text-xl py-4 px-10',
-            }),
-          );
-        }
-      }
-    };
-
-    updateHomeHero();
-
-    // Update all elements with registration CTA markers
-    document.querySelectorAll('[data-cta-type]').forEach((el) => {
-      const type = el.getAttribute('data-cta-type');
-
-      if (type === 'register-now') {
-        if (regStatus === 'open') {
-          el.textContent = 'Register Now';
-          el.href = REG_PAGE;
-          el.target = '_blank';
-          el.rel = 'noopener noreferrer';
-          el.removeAttribute('aria-disabled');
-          el.removeAttribute('tabindex');
-          el.classList.remove('pointer-events-none', 'opacity-75');
-          el.classList.remove('hidden');
-        } else if (regStatus === 'coming-soon') {
-          el.textContent = `Registration Opens ${formatFullDate(earliestOpen)}`;
-          // Not a link until registration opens: no href, out of the tab order
-          el.removeAttribute('href');
-          el.setAttribute('aria-disabled', 'true');
-          el.setAttribute('tabindex', '-1');
-          el.classList.add('pointer-events-none', 'opacity-75');
-          el.classList.remove('hidden');
-        } else {
-          el.classList.add('hidden');
-        }
-      } 
-      
-      else if (type === 'sign-up') {
-        // Keep the server-rendered night-specific link and label; only toggle
-        // visibility. A late-open night can still take signups while the
-        // season as a whole reads 'in-progress'.
-        if (regStatus === 'open' || hasOpenRegistration) {
-          el.classList.remove('hidden');
-        } else {
-          el.classList.add('hidden');
-        }
-      }
-      
-      else if (type === 'view-leagues') {
-        el.textContent = 'View Leagues';
-        el.href = '/leagues/';
-        el.classList.remove('hidden');
-      }
-    });
-
-  } catch (error) {
-    console.error('Failed to update registration CTA:', error);
-    // Silently fail - page will show build-time fallback
+function setDestination(link, label, href, external) {
+  link.textContent = label;
+  link.href = href;
+  if (external) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  } else {
+    link.removeAttribute('target');
+    link.removeAttribute('rel');
   }
 }
 
-// Update on page load and every 5 minutes
+function updateNight(card, data) {
+  if (!originals.has(card)) originals.set(card, [...card.childNodes]);
+  const original = originals.get(card);
+  const day = card.dataset.registrationNight;
+  const open = data.openNights.includes(day);
+  const links = original.filter(node => node.nodeType === 1)
+    .flatMap(node => [...node.querySelectorAll('[data-signup-label]')]);
+  const forms = data.openForms.filter(form => form.day === day.toLowerCase());
+  const unchanged = card.dataset.known === 'true' && open === (links.length > 0)
+    && links.length === forms.length && links.every(link => forms.some(form => form.url === link.href));
+
+  if (unchanged) {
+    if (card.firstChild !== original[0]) card.replaceChildren(...original);
+    return;
+  }
+
+  // Keep the night-specific destination when the set of open forms changes.
+  const item = document.createElement(open ? 'a' : 'span');
+  if (open) {
+    item.className = 'btn-primary block text-center';
+    setDestination(item, 'Check ' + day + ' availability on TeamLinkt', card.dataset.nightUrl, true);
+  } else {
+    item.className = 'block text-center font-semibold text-ocean-700';
+    item.textContent = data.regStatus === 'coming-soon' ? 'Registration Coming Soon' : 'Registration Closed';
+  }
+  card.replaceChildren(item);
+}
+
+async function updateRegistrationCTA() {
+  const actions = document.querySelectorAll('[data-registration-action]');
+  const nights = document.querySelectorAll('[data-registration-night]');
+  if (!actions.length && !nights.length) return;
+  try {
+    const response = await fetch('/api/registration-status');
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!data.registrationKnown || !Array.isArray(data.openNights) || !Array.isArray(data.openForms)) return;
+
+    const open = data.hasOpenRegistration;
+    const names = data.openNights.join(', ');
+    const changed = [...actions].some(link => link.dataset.builtNights !== names);
+    for (const link of actions) {
+      if (open) {
+        setDestination(link, names ? 'Register: ' + names : 'Register', data.registrationPageUrl, true);
+      } else {
+        setDestination(link, 'View Schedule', '/leagues/schedule/', false);
+      }
+    }
+    for (const card of nights) updateNight(card, data);
+    for (const summary of document.querySelectorAll('[data-registration-summary]')) {
+      if (!originals.has(summary)) originals.set(summary, summary.textContent);
+      if (!changed) {
+        summary.textContent = originals.get(summary);
+        continue;
+      }
+      summary.textContent = open
+        ? (names ? 'Open for registration: ' + names : 'Registration is open.')
+        : 'Check the schedule for your next match and court.';
+    }
+  } catch (error) {
+    console.error('Could not refresh registration availability', error);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', updateRegistrationCTA);
 setInterval(updateRegistrationCTA, 5 * 60 * 1000);
-
-// Also update when page becomes visible (tab focus)
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    updateRegistrationCTA();
-  }
+  if (!document.hidden) updateRegistrationCTA();
 });
