@@ -3,7 +3,7 @@
 // The callback only passes admins' messages here.
 // Main chat or control group: !schedule [day]   !standings [day]   !spots   !help
 // Control group only:         RAINOUT[: message]   GAMES ON[: message]
-//                             CLEAR   STATUS   HELP (also lists these banner commands)
+//                             CLEAR   STATUS   IDEAS   HELP (also lists these commands)
 //
 // Admin commands work with or without a leading "!", so they can be typed the
 // way the call would be written anyway ("RAINOUT: Thursday is canceled").
@@ -20,7 +20,8 @@ export type Command =
   | { type: 'help'; admin?: boolean }
   | { type: 'show-status' }
   | { type: 'status'; kind: SiteStatusKind; message: string; day?: string }
-  | { type: 'clear' };
+  | { type: 'clear' }
+  | { type: 'ideas' };
 
 const DAY_WORDS: Record<string, string> = {
   mon: 'Mon', monday: 'Mon',
@@ -51,6 +52,7 @@ function parseAdmin(text: string): Command | null {
   const t = text.trim();
   if (/^!?(help|commands)\s*$/i.test(t)) return { type: 'help', admin: true };
   if (/^!?status\s*$/i.test(t)) return { type: 'show-status' };
+  if (/^!?ideas\s*$/i.test(t)) return { type: 'ideas' };
   if (/^!?clear\s*$/i.test(t) || /^!?rainout\s+clear\s*$/i.test(t)) return { type: 'clear' };
   const rainout = t.match(/^!?rain\s?out\b[\s:.\-–—]*([\s\S]*)$/i);
   if (rainout) return { type: 'status', kind: 'rainout', message: rainout[1].trim(), day: findDay(rainout[1]) };
@@ -117,6 +119,8 @@ export const ADMIN_HELP_TEXT = [
   'CLEAR  remove the banner',
   'STATUS  show what the site says right now',
   'Banners come down on their own at 4 AM.',
+  '',
+  'IDEAS  every league name idea sent in so far (mattsvolleyball.com/name-the-league)',
   '',
   HELP_TEXT,
 ].join('\n');

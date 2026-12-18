@@ -7,9 +7,10 @@ import UpcomingGames from '../components/UpcomingGames.astro';
 import FindYourNight from '../components/FindYourNight.astro';
 import { getChampions } from '../lib/champions';
 import { getRegistrationData, formatDate, formatFullDate } from '../lib/registration';
-import { UPCOMING_SEASON_ID, UPCOMING_SEASON_LABEL, UPCOMING_REG_OPEN_DATETIME, UPCOMING_SEASON_START_LABEL, UPCOMING_REGULAR_SEASON_WEEKS, HAS_UPCOMING_SEASON_STARTED, hasEtDatetimePassed, NEXT_NEXT_SEASON_LABEL, ACTIVE_SEASON_LABEL, IS_OFFSEASON, springSeasonAt } from '../lib/seasonConfig';
+import { BUILD_NOW, UPCOMING_SEASON_ID, UPCOMING_SEASON_LABEL, UPCOMING_REG_OPEN_DATETIME, UPCOMING_SEASON_START_LABEL, UPCOMING_REGULAR_SEASON_WEEKS, HAS_UPCOMING_SEASON_STARTED, hasEtDatetimePassed, NEXT_NEXT_SEASON_LABEL, ACTIVE_SEASON_LABEL, IS_OFFSEASON, springSeasonAt } from '../lib/seasonConfig';
 import { Beer, UtensilsCrossed, Umbrella, Music, Volleyball } from '@lucide/astro';
 import { GROUPME_MAIN_URL, GROUPME_ICON_PATH } from '../lib/community';
+import { CONTEST_CLOSES_LABEL, isContestOpen } from '../lib/nameContest';
 
 const champions = await getChampions();
 const { seasonLabel, regStatus, seasonDates, earliestOpen, hasOpenRegistration, openRegDay, openRegNextClose, openRegAllOpen, openRegCloseDatesDiffer, regCards, registrationKnown } = await getRegistrationData({ preferredSeasonId: UPCOMING_SEASON_ID });
@@ -66,7 +67,12 @@ const seasonDatesLine = UPCOMING_SEASON_START_LABEL
 const spring = springSeasonAt();
 const offseasonPromo = `${UPCOMING_SEASON_LABEL} is a wrap. Leagues return the week of ${spring.startLabel}.`;
 const offseasonSignupNote = `Sign-ups open in ${spring.signupsMonth}`;
-const heroDatesText = IS_OFFSEASON
+// The off-season hero belongs to the "Name the League" contest while submissions
+// are open, then goes back to spring. Registration always outranks the contest.
+const showNameContest = IS_OFFSEASON && isContestOpen(BUILD_NOW);
+const heroDatesText = showNameContest
+  ? `${spring.label} starts the week of ${spring.startLabel} · ${offseasonSignupNote}.`
+  : IS_OFFSEASON
   ? `${offseasonSignupNote} · Join the GroupMe to hear first.`
   : HAS_UPCOMING_SEASON_STARTED
   ? ''
@@ -98,7 +104,9 @@ const heroDatesText = IS_OFFSEASON
         Coed sand volleyball in Lake Norman
       </p>
       <h1 class="font-display font-black text-4xl sm:text-5xl md:text-7xl mb-6 leading-tight" data-home-hero-heading>
-        {IS_OFFSEASON ? (
+        {showNameContest ? (
+          <Fragment>Help us name<br /><span class="text-coral-400">THE LEAGUE!</span></Fragment>
+        ) : IS_OFFSEASON ? (
           <Fragment><span class="text-coral-400">{spring.label.toUpperCase()}</span><br />Is Coming!</Fragment>
         ) : (<Fragment>
         {heroRegStatus === 'open' && heroSeasonLabel && (
@@ -119,10 +127,12 @@ const heroDatesText = IS_OFFSEASON
         </Fragment>)}
       </h1>
       <p class="text-white/80 text-lg md:text-xl max-w-2xl mx-auto mb-4">
-        Play 4v4 on Tuesdays or Thursdays, or sign up solo for Wednesday Shuffle. Saeed’s is 21+.
+        {showNameContest
+          ? `Send us your ideas by ${CONTEST_CLOSES_LABEL}.`
+          : 'Play 4v4 on Tuesdays or Thursdays, or sign up solo for Wednesday Shuffle. Saeed’s is 21+.'}
       </p>
       <p class="text-coral-400 text-xl md:text-2xl font-bold max-w-2xl mx-auto mb-8" data-registration-summary={IS_OFFSEASON ? undefined : true}>
-        {IS_OFFSEASON ? offseasonPromo : heroPromoText}
+        {showNameContest ? 'The winner gets a free season plus swag.' : IS_OFFSEASON ? offseasonPromo : heroPromoText}
       </p>
 
       <p class:list={['text-white/60 text-sm md:text-base mb-6', !heroDatesText && 'hidden']} data-home-hero-season-dates>
@@ -132,9 +142,15 @@ const heroDatesText = IS_OFFSEASON
       <div class="flex flex-col sm:flex-row gap-4 justify-center">
         {IS_OFFSEASON ? (
           <Fragment>
-            <a href="/champions/" class="btn-primary text-xl py-4 px-10" data-cta-type="view-champions">
-              Meet the Champions
-            </a>
+            {showNameContest ? (
+              <a href="/name-the-league/" class="btn-primary text-xl py-4 px-10" data-cta-type="name-the-league">
+                Send Your Idea
+              </a>
+            ) : (
+              <a href="/champions/" class="btn-primary text-xl py-4 px-10" data-cta-type="view-champions">
+                Meet the Champions
+              </a>
+            )}
             <a href={GROUPME_MAIN_URL} target="_blank" rel="noopener noreferrer" class="btn-secondary text-xl py-4 px-10" data-cta-type="join-groupme">
               Join the GroupMe
             </a>

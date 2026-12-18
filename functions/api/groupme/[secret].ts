@@ -8,8 +8,9 @@
  * The bot only answers admins (GROUPME_ADMIN_USER_IDS); everyone else is ignored.
  * - Main chat and control group: !schedule, !standings, !spots, !help.
  * - Control group (the private Bot Test Group) only: RAINOUT /
- *   GAMES ON / CLEAR set the site banner, STATUS shows it, and HELP lists
- *   these alongside the public commands. Nothing is posted to players: the
+ *   GAMES ON / CLEAR set the site banner, STATUS shows it, IDEAS lists the
+ *   league name ideas players have sent in, and HELP lists these alongside
+ *   the public commands. Nothing is posted to players: the
  *   person who makes the call announces it in the night's topic as usual.
  *
  * Env (Pages project settings, as secrets):
@@ -22,13 +23,15 @@
  */
 
 import { parseCommand, replyFor, statusWording, etToday } from '../../../src/lib/bot/commands';
-import { postAsBot, MAIN_GROUP_ID, CONTROL_GROUP_ID } from '../../../src/lib/bot/groupme';
+import { postAsBot, packMessages, MAIN_GROUP_ID, CONTROL_GROUP_ID } from '../../../src/lib/bot/groupme';
+import { NAME_IDEA_PREFIX, formatIdeasReport, type NameIdea } from '../../../src/lib/nameContest';
 import { STATUS_KEY, secondsUntilEtFourAm, type SiteStatus } from '../../../src/lib/bot/siteStatus';
 
 interface KV {
   get(key: string): Promise<string | null>;
   put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
   delete(key: string): Promise<void>;
+  list(opts: { prefix: string; cursor?: string }): Promise<{ keys: { name: string }[]; list_complete: boolean; cursor?: string }>;
 }
 
 interface Env {
@@ -52,6 +55,19 @@ function sameSecret(a: string, b: string): boolean {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
+}
+
+/** Every stored league name idea, oldest first (the keys sort by arrival time). */
+async function readIdeas(kv: KV): Promise<NameIdea[]> {
+  const names: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await kv.list({ prefix: NAME_IDEA_PREFIX, cursor });
+    names.push(...page.keys.map((k) => k.name));
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  const raw = await Promise.all(names.sort().map((name) => kv.get(name)));
+  return raw.filter((r): r is string => Boolean(r)).map((r) => JSON.parse(r) as NameIdea);
 }
 
 async function handle(msg: GroupMeMessage, env: Env): Promise<void> {
@@ -91,6 +107,15 @@ async function handle(msg: GroupMeMessage, env: Env): Promise<void> {
       const status: SiteStatus = { kind: cmd.kind, message: banner, day, setAt: new Date().toISOString() };
       await env.MV_STATE.put(STATUS_KEY, JSON.stringify(status), { expirationTtl: secondsUntilEtFourAm() });
       await reply(`✅ Banner is up on mattsvolleyball.com until 4 AM: "${banner}" (CLEAR removes it)`);
+      return;
+    }
+
+    if (cmd.type === 'ideas') {
+      if (!env.MV_STATE) {
+        await reply('⚠️ Storage (MV_STATE) isn\'t set up, so there is nothing to list.');
+        return;
+      }
+      for (const text of packMessages(formatIdeasReport(await readIdeas(env.MV_STATE)))) await reply(text);
       return;
     }
 

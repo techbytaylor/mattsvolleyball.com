@@ -22,6 +22,7 @@ const PAGES = [
   { name: 'schedule', path: '/leagues/schedule/' },
   { name: 'standings', path: '/leagues/standings/' },
   { name: 'rules', path: '/rules/' },
+  { name: 'name-the-league', path: '/name-the-league/' },
 ];
 
 const API = /^https:\/\/app\.mattsvolleyball\.com\//;

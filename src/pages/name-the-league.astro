@@ -1,0 +1,173 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import { Lightbulb, Vote, Trophy } from '@lucide/astro';
+import { BUILD_NOW } from '../lib/seasonConfig';
+import { CONTEST_CLOSES_LABEL, LIMITS, isContestOpen } from '../lib/nameContest';
+import { GROUPME_MAIN_URL } from '../lib/community';
+
+// Players send in a name for the league (and a slogan if they have one). The
+// entries go to functions/api/name-ideas.ts. After the deadline the form steps
+// aside for a "voting next" note; the API refuses late entries as well.
+const open = isContestOpen(BUILD_NOW);
+
+const steps = [
+  { icon: Lightbulb, title: 'Send a name', text: `Add a slogan if you have one. Send as many ideas as you like by ${CONTEST_CLOSES_LABEL}.` },
+  { icon: Vote, title: 'Players vote', text: 'We narrow the list to a few finalists, then players vote in January.' },
+  { icon: Trophy, title: 'Win a season and swag', text: 'If we go with your name, you get a free season and some of the first swag with it on.' },
+];
+
+const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500/50 focus:border-ocean-500 transition-colors text-ocean-800 placeholder:text-ocean-600/40';
+---
+
+<Layout title="Name the League | Matt's Volleyball" description="Matt's Volleyball is getting a new name, and the league picks it. Send in your idea and win a free season plus swag with the new name on it.">
+  <PageHero title="Name the League" subtitle="We’re looking for a new name. Send us the winner and get a free season plus swag." />
+
+  <section class="py-12 md:py-20">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Why -->
+      <div class="bg-ocean-600/5 border-l-4 border-ocean-500 px-6 py-5 rounded-r-lg mb-12">
+        <h2 class="font-display font-bold text-xl text-ocean-700 mb-2">Why a new name?</h2>
+        <p class="text-ocean-800 leading-relaxed">
+          This league is a lot more than Matt. It’s the directors who run your nights and the players who keep
+          coming back. We want a name that fits all of us, and one
+          that looks good on a shirt. Shirts and other swag are next once we have it.
+        </p>
+      </div>
+
+      <!-- How it works -->
+      <h2 class="section-heading mb-6">How it works</h2>
+      <ol class="grid sm:grid-cols-3 gap-4 mb-12">
+        {steps.map(({ icon: Icon, title, text }, i) => (
+          <li class="card p-5 flex sm:flex-col gap-4 sm:gap-3">
+            <span class="w-10 h-10 shrink-0 bg-coral-500 rounded-full flex items-center justify-center text-white" aria-hidden="true">
+              <Icon class="w-5 h-5" />
+            </span>
+            <div>
+              <h3 class="font-display font-bold text-lg text-ocean-700"><span class="sr-only">Step {i + 1}: </span>{title}</h3>
+              <p class="text-ocean-600/80 text-sm leading-relaxed mt-1">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <!-- Form -->
+      <div class="card p-6 md:p-8" id="submit">
+        {open ? (
+          <Fragment>
+            <h2 class="font-display font-extrabold text-2xl md:text-3xl text-ocean-600 mb-1">Send your idea</h2>
+            <p class="text-ocean-600/70 mb-6">Submissions close {CONTEST_CLOSES_LABEL}. Got more than one? Send them one at a time.</p>
+
+            <div id="idea-success" hidden class="bg-ocean-50 border border-ocean-200 rounded-xl p-5 mb-6" role="status">
+              <h3 class="font-display font-bold text-ocean-700 text-lg mb-1">Got it!</h3>
+              <p class="text-ocean-600/80 text-sm mb-3">Your idea is in. Players vote on the finalists in January.</p>
+              <button type="button" id="idea-another" class="text-ocean-600 font-semibold underline hover:text-ocean-500">Send another name</button>
+            </div>
+
+            <p id="idea-error" hidden class="bg-coral-500/10 border border-coral-500/30 text-coral-700 font-semibold rounded-xl px-4 py-3 mb-6" role="alert"></p>
+
+            <form id="idea-form" action="/api/name-ideas" method="POST" class="space-y-5" novalidate>
+              <div>
+                <label for="idea" class="block text-sm font-semibold text-ocean-700 mb-2">League name *</label>
+                <input type="text" id="idea" name="idea" required minlength="2" maxlength={LIMITS.idea} autocomplete="off" enterkeyhint="next" class={inputClass} placeholder="Your idea for the league’s name" />
+              </div>
+              <div>
+                <label for="slogan" class="block text-sm font-semibold text-ocean-700 mb-2">Slogan <span class="font-normal text-ocean-600/60">(optional)</span></label>
+                <input type="text" id="slogan" name="slogan" maxlength={LIMITS.slogan} autocomplete="off" enterkeyhint="next" class={inputClass} placeholder="A tagline to go with it" />
+              </div>
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="name" class="block text-sm font-semibold text-ocean-700 mb-2">Your name *</label>
+                  <input type="text" id="name" name="name" required minlength="2" maxlength={LIMITS.name} autocomplete="name" enterkeyhint="next" class={inputClass} placeholder="First and last" />
+                </div>
+                <div>
+                  <label for="email" class="block text-sm font-semibold text-ocean-700 mb-2">Email *</label>
+                  <input type="email" id="email" name="email" required maxlength={LIMITS.email} autocomplete="email" inputmode="email" enterkeyhint="send" class={inputClass} placeholder="your@email.com" />
+                </div>
+              </div>
+              <!-- Honeypot: hidden from people, filled by bots. -->
+              <div class="hidden" aria-hidden="true">
+                <label for="website">Website</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+              <button type="submit" id="idea-submit" class="btn-primary w-full sm:w-auto disabled:opacity-60 disabled:cursor-wait">Send My Idea</button>
+            </form>
+          </Fragment>
+        ) : (
+          <Fragment>
+            <h2 class="font-display font-extrabold text-2xl md:text-3xl text-ocean-600 mb-2">Submissions are closed</h2>
+            <p class="text-ocean-700 leading-relaxed">Thanks to everyone who sent a name in. Players vote on the finalists next. Watch for it in the <a class="font-semibold underline" href={GROUPME_MAIN_URL} target="_blank" rel="noopener noreferrer">GroupMe</a>.</p>
+          </Fragment>
+        )}
+      </div>
+
+      <!-- Fine print -->
+      <p class="mt-8 text-sm text-ocean-600/70 leading-relaxed">
+        The prize is one league night for one season, plus swag with the new name once it’s made. It has no cash value. If more than one
+        person sends the name we choose, the first one in gets the prize. The vote guides the decision, but the
+        league makes the final call because the name also has to be available to use. We’ll only use your email
+        for this contest.
+      </p>
+    </div>
+  </section>
+
+  <script>
+    const form = document.getElementById('idea-form') as HTMLFormElement | null;
+    const success = document.getElementById('idea-success');
+    const error = document.getElementById('idea-error');
+    const submit = document.getElementById('idea-submit') as HTMLButtonElement | null;
+
+    function showError(message: string) {
+      if (!error) return;
+      error.textContent = message;
+      error.hidden = false;
+      error.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function showSuccess() {
+      if (!form || !success || !error) return;
+      error.hidden = true;
+      form.hidden = true;
+      success.hidden = false;
+      success.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    // The no-JavaScript form post comes back here with the outcome in the URL.
+    const params = new URLSearchParams(location.search);
+    if (params.has('thanks')) showSuccess();
+    else if (params.has('error')) showError(params.get('error') || 'Something went wrong. Please try again.');
+    if (params.has('thanks') || params.has('error')) history.replaceState({}, '', location.pathname + location.hash);
+
+    document.getElementById('idea-another')?.addEventListener('click', () => {
+      if (!form || !success) return;
+      (form.elements.namedItem('idea') as HTMLInputElement).value = '';
+      (form.elements.namedItem('slogan') as HTMLInputElement).value = '';
+      success.hidden = true;
+      form.hidden = false;
+      (form.elements.namedItem('idea') as HTMLInputElement).focus();
+    });
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      if (error) error.hidden = true;
+      if (submit) submit.disabled = true;
+      try {
+        const body = Object.fromEntries(new FormData(form).entries());
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (res.ok && json.ok) showSuccess();
+        else showError(json.error || 'Something went wrong. Please try again.');
+      } catch {
+        showError("Couldn't reach the server. Check your connection and try again.");
+      } finally {
+        if (submit) submit.disabled = false;
+      }
+    });
+  </script>
+</Layout>

@@ -1,0 +1,201 @@
+<!--
+  Matt's Volleyball : Name the League contest announcement
+  --------------------------------------------------------
+  Sent once to every past registrant when the contest opens; the page is
+  mattsvolleyball.com/name-the-league. The deadline is typed here by hand and
+  set for the site in src/lib/nameContest.ts (NAME_CONTEST): change both together.
+
+  SUBJECT + PREVIEW STRATEGY (set these in Brevo; the <title> tag mirrors the subject)
+    - Subject says what is happening and what is in it for them. Lead with the
+      prize or the ask, not with "news from Matt's Volleyball".
+    - Preview adds the detail the subject left out (the deadline, the vote).
+      Keep it under ~90 characters.
+
+  Email subject ideas:
+    - Name the league, win a free season and swag
+    - Help us name the league (free season and swag for the winner)
+    - Matt's Volleyball is getting a new name. Yours?
+
+  Preview text ideas (pair with a subject above; don't echo it):
+    - Send your idea by January 3. Finalists go to a player vote.
+
+  USAGE
+    - Brevo: paste the entire <html>...</html> into the HTML editor.
+    - The {{ unsubscribe }} link in the footer is filled in by Brevo when it sends.
+    - GroupMe: post the short version from the README instead; this is for email.
+
+  Keep it 600px wide. Don't add external CSS. Every style is inline so Gmail and Outlook render it.
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>Name the league, win a free season and swag</title>
+    <style>
+      :root {
+        color-scheme: light;
+        supported-color-schemes: light;
+      }
+      @media only screen and (max-width: 600px) {
+        .email-outer-pad { padding-left: 0 !important; padding-right: 0 !important; }
+        .email-card { border-radius: 0 !important; }
+        .email-pad { padding-left: 20px !important; padding-right: 20px !important; }
+        .email-h1 { font-size: 28px !important; line-height: 1.2 !important; }
+        .email-cta-btn { display: block !important; padding: 16px 24px !important; font-size: 17px !important; }
+        .email-cta-table { width: 100% !important; }
+        .email-cta-table td { width: 100% !important; }
+        .email-step { display: block !important; width: 100% !important; padding: 0 0 12px 0 !important; }
+        p[style*="font-size:16px"] { font-size: 17px !important; }
+        p[style*="font-size:15px"] { font-size: 16px !important; }
+        p[style*="font-size:14px"] { font-size: 15px !important; }
+      }
+    </style>
+  </head>
+  <body style="margin:0;padding:0;background-color:#F0EEEA;font-family:'Helvetica Neue',Arial,sans-serif;color:#363133;-webkit-text-size-adjust:100%;">
+    <!-- Preheader (hidden, shows in inbox preview) -->
+    <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F0EEEA;">
+      Send your idea by January 3. Finalists go to a player vote.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F0EEEA;">
+      <tr>
+        <td align="center" class="email-outer-pad" style="padding:24px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-card" style="width:100%;max-width:600px;background-color:#FFFFFF;border-radius:6px;overflow:hidden;">
+
+            <!-- Banner -->
+            <tr>
+              <td class="email-pad" style="background:linear-gradient(135deg,#4B5563 0%,#231F20 100%);background-color:#4B5563;padding:32px 32px 28px 32px;text-align:left;color:#FFFFFF;">
+                <p style="margin:0 0 6px 0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#FFFFFF;opacity:0.85;">Matt's Volleyball</p>
+                <h1 class="email-h1" style="margin:0;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:800;font-size:30px;line-height:1.15;color:#FFFFFF;">
+                  Help us name the league
+                </h1>
+                <p style="margin:10px 0 0 0;font-size:16px;line-height:1.4;color:#FFFFFF;opacity:0.95;">
+                  Send us the winning name and get <strong>a free season plus swag</strong>.
+                </p>
+              </td>
+            </tr>
+
+            <!-- Body -->
+            <tr>
+              <td class="email-pad" style="padding:28px 32px 8px 32px;">
+                <p style="margin:0 0 16px 0;font-size:16px;line-height:1.55;color:#363133;">
+                  Hey there,
+                </p>
+                <p style="margin:0 0 16px 0;font-size:16px;line-height:1.55;color:#363133;">
+                  This league is a lot more than Matt. It's the directors who run your nights and the players who keep coming back. We want a name that fits all of us, and one that looks good on a shirt. Shirts and other swag are next once we have it.
+                </p>
+                <p style="margin:0 0 16px 0;font-size:16px;line-height:1.55;color:#363133;">
+                  So we're asking you for ideas. Add a slogan if one comes to mind, and send as many as you want.
+                </p>
+
+                <!-- Highlight callout -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px 0;">
+                  <tr>
+                    <td style="background-color:#F7F6F3;border-left:4px solid #BB4430;padding:14px 16px;border-radius:0 4px 4px 0;">
+                      <p style="margin:0;font-size:15px;line-height:1.5;color:#363133;">
+                        <strong>Submissions close Sunday, January 3.</strong> Players vote on the finalists in January.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- CTA -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" class="email-cta-table" style="margin:0 auto 24px auto;">
+                  <tr>
+                    <td align="center" bgcolor="#BB4430" style="background-color:#BB4430;border-radius:4px;">
+                      <a class="email-cta-btn" href="https://mattsvolleyball.com/name-the-league/"
+                         target="_blank" rel="noopener noreferrer"
+                         style="display:inline-block;padding:14px 36px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:16px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:4px;">
+                        Send Your Idea
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Steps -->
+            <tr>
+              <td class="email-pad" style="padding:0 32px 24px 32px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td class="email-step" width="33%" valign="top" style="padding:0 6px 0 0;">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #E8E6E1;border-radius:6px;">
+                        <tr><td style="padding:14px 16px;">
+                          <p style="margin:0 0 4px 0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#BB4430;font-weight:700;">Step 1</p>
+                          <p style="margin:0 0 4px 0;font-size:16px;font-weight:700;color:#363133;">Send a name</p>
+                          <p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563;">Name, email, your idea, and a slogan if you have one.</p>
+                        </td></tr>
+                      </table>
+                    </td>
+                    <td class="email-step" width="33%" valign="top" style="padding:0 3px;">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #E8E6E1;border-radius:6px;">
+                        <tr><td style="padding:14px 16px;">
+                          <p style="margin:0 0 4px 0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#BB4430;font-weight:700;">Step 2</p>
+                          <p style="margin:0 0 4px 0;font-size:16px;font-weight:700;color:#363133;">Players vote</p>
+                          <p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563;">We narrow the list to a few finalists, then you vote.</p>
+                        </td></tr>
+                      </table>
+                    </td>
+                    <td class="email-step" width="33%" valign="top" style="padding:0 0 0 6px;">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #E8E6E1;border-radius:6px;">
+                        <tr><td style="padding:14px 16px;">
+                          <p style="margin:0 0 4px 0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#BB4430;font-weight:700;">Step 3</p>
+                          <p style="margin:0 0 4px 0;font-size:16px;font-weight:700;color:#363133;">Win a season and swag</p>
+                          <p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563;">If we go with your name, you get a free season and some of the first swag with it on.</p>
+                        </td></tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Fine print -->
+            <tr>
+              <td class="email-pad" style="padding:0 32px 28px 32px;">
+                <p style="margin:0;font-size:13px;line-height:1.5;color:#64748B;text-align:center;">
+                  The prize is one league night for one season, plus swag once it's made. Full details at
+                  <a href="https://mattsvolleyball.com/name-the-league/" target="_blank" rel="noopener noreferrer" style="color:#BB4430;text-decoration:underline;font-weight:600;">mattsvolleyball.com/name-the-league</a>.
+                </p>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td class="email-pad" style="background-color:#F7F6F3;padding:20px 32px;border-top:1px solid #E8E6E1;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 16px auto;">
+                  <tr>
+                    <td style="padding:0 14px;">
+                      <a href="https://www.facebook.com/groups/mattsvolleyball/" target="_blank" rel="noopener noreferrer" style="font-size:14px;font-weight:600;color:#4B5563;text-decoration:underline;">
+                        Facebook
+                      </a>
+                    </td>
+                    <td style="padding:0 14px;">
+                      <a href="https://instagram.com/mattsvolleyball/" target="_blank" rel="noopener noreferrer" style="font-size:14px;font-weight:600;color:#4B5563;text-decoration:underline;">
+                        Instagram
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:0 0 6px 0;font-size:13px;line-height:1.5;color:#4B5563;text-align:center;">
+                  Questions? Just reply to this email.
+                </p>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#4B5563;text-align:center;">
+                  Matt's Volleyball &middot; <a href="https://mattsvolleyball.com" style="color:#4B5563;text-decoration:underline;">mattsvolleyball.com</a><br />
+                  You're receiving this because you've registered with us before.
+                  <a href="{{ unsubscribe }}" style="color:#4B5563;text-decoration:underline;">Unsubscribe</a>
+                </p>
+              </td>
+            </tr>
+
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
