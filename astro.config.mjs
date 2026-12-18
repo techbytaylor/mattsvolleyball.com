@@ -49,7 +49,7 @@ export default defineConfig({
     },
     sitemap({
       filter: (page) => {
-        const excludes = ['/leagues/schedule', '/leagues/teams', '/leagues/team/', '/leagues/standings', '/leagues/scores', '/leagues/playoffs', '/image-gallery', '/home', '/register', '/404', '/offline'];
+        const excludes = ['/leagues/schedule', '/leagues/teams', '/leagues/team/', '/leagues/standings', '/leagues/scores', '/leagues/playoffs', '/image-gallery', '/home', '/register', '/404', '/offline', '/vote'];
         return !page.includes('_') && !excludes.some((p) => page.includes(p));
       },
       serialize: (item) => {

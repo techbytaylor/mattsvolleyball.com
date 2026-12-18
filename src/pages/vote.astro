@@ -1,0 +1,231 @@
+---
+import Layout from '../layouts/Layout.astro';
+import WaveDivider from '../components/WaveDivider.astro';
+import { Check } from '@lucide/astro';
+import { BUILD_NOW } from '../lib/seasonConfig';
+import { FINALISTS, NAME_VOTE, VOTE_CLOSES_LABEL, finalistId, voteState } from '../lib/nameVote';
+
+// Players rank up to three finalists for the league's new name. Voting needs
+// the personal link from the email (/vote/?t=...), which is what keeps it to
+// one vote each. Without one, the names still show but can't be picked.
+// Ballots go to functions/api/name-vote.ts.
+const state = voteState(BUILD_NOW);
+
+const subtitle = {
+  soon: `Voting starts ${NAME_VOTE.opensLabel}.`,
+  open: `Rank your top three by ${VOTE_CLOSES_LABEL}.`,
+  closed: 'Voting is closed. Thanks to everyone who voted.',
+}[state];
+---
+
+<Layout noindex title="Vote for the New Name | Matt's Volleyball" description="Rank your favorite names for the league.">
+  <section class="bg-coral-500 text-white">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-2 md:pt-16 text-center">
+      <h1 class="font-display font-black text-4xl sm:text-5xl md:text-6xl leading-[1.05] mb-4 text-balance">Vote for our new name</h1>
+      <p class="text-lg md:text-xl text-balance">{subtitle}</p>
+    </div>
+    <WaveDivider />
+  </section>
+
+  <section class="pt-4 pb-12 md:pb-20">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6">
+      {state === 'soon' && (
+        <p class="text-center text-lg text-ocean-700 leading-relaxed">
+          Everyone who played with us in 2026 gets a personal voting link by email. Still have a name in mind? <a class="font-semibold underline" href="/name-the-league/">See the contest</a>.
+        </p>
+      )}
+
+      {state === 'closed' && (
+        <p class="text-center text-lg text-ocean-700 leading-relaxed">The new name is on its way.</p>
+      )}
+
+      {state === 'open' && (
+        <Fragment>
+          <p id="vote-note" class="text-lg text-ocean-700 leading-relaxed mb-6" role="status">
+            To vote, open the link in the email we sent you. Can’t find it? Check your spam folder or <a class="font-semibold underline" href="/contact/">contact us</a>.
+          </p>
+
+          <form id="vote-form" novalidate>
+            <ul id="vote-names" class="space-y-3" aria-label="Names to vote for">
+              {FINALISTS.map((finalist) => {
+                const id = finalistId(finalist);
+                return (
+                  <li>
+                    <button
+                      type="button"
+                      disabled
+                      aria-pressed="false"
+                      aria-labelledby={`${id}-place ${id}-name`}
+                      aria-describedby={`${id}-slogans`}
+                      data-id={id}
+                      data-name={finalist.name}
+                      class="group w-full flex items-start gap-4 text-left bg-white rounded-lg border-2 border-sand-300 p-4 sm:p-5 transition-colors enabled:hover:border-ocean-500 aria-pressed:border-ocean-700 enabled:aria-pressed:hover:border-ocean-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ocean-600"
+                    >
+                      <span aria-hidden="true" class="badge shrink-0 w-11 h-11 rounded-full border-2 border-sand-400 flex items-center justify-center font-display font-black text-xl text-white group-disabled:hidden group-aria-pressed:bg-coral-500 group-aria-pressed:border-coral-500"></span>
+                      <span class="min-w-0 pt-1.5 group-disabled:pt-0">
+                        <span id={`${id}-place`} class="sr-only"></span>
+                        <span id={`${id}-name`} class="block font-display font-extrabold text-xl sm:text-2xl leading-tight text-ocean-800 break-words">{finalist.name}</span>
+                        <span id={`${id}-slogans`} class="block mt-1.5 space-y-1 text-ocean-600 leading-snug">
+                          {finalist.slogans.map((slogan) => <span class="block break-words">{slogan}</span>)}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div id="vote-bar" hidden class="sticky z-40 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] lg:bottom-0 -mx-4 sm:mx-0 mt-4 px-4 py-3 bg-sand-50 border-t border-sand-300 flex items-center justify-between gap-4">
+              <p id="vote-hint" class="font-semibold text-ocean-700 leading-snug" aria-live="polite"></p>
+              <button type="submit" id="vote-submit" class="shrink-0 bg-coral-500 hover:bg-coral-600 text-white font-bold text-lg py-3 px-6 rounded-lg transition-colors disabled:bg-sand-200 disabled:text-ocean-600 disabled:cursor-not-allowed focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ocean-600">Send vote</button>
+            </div>
+          </form>
+
+          <div id="vote-done" hidden tabindex="-1" class="scroll-mt-24 bg-white border-2 border-ocean-700 rounded-lg p-6 outline-none">
+            <h2 class="flex items-center gap-3 font-display font-extrabold text-2xl text-ocean-800 mb-4">
+              <span class="w-9 h-9 shrink-0 rounded-full bg-coral-500 text-white flex items-center justify-center" aria-hidden="true"><Check class="w-5 h-5" /></span>
+              Your vote is in
+            </h2>
+            <ol id="vote-summary" class="list-decimal pl-6 space-y-1 text-lg font-semibold text-ocean-800 marker:text-coral-600"></ol>
+            <p class="mt-4 text-ocean-600 leading-relaxed">You can change it until the end of {VOTE_CLOSES_LABEL}.</p>
+            <button type="button" id="vote-change" class="mt-2 py-2 font-semibold text-ocean-700 underline hover:text-ocean-500">Change my vote</button>
+          </div>
+
+          <p class="mt-8 text-sm text-ocean-600 leading-relaxed">
+            This is ranked choice voting. If your first pick is out of the running, your vote moves to your second, then your third. We count votes without names. The vote guides the decision, and the league makes the final call because the name also has to be available to use.
+          </p>
+        </Fragment>
+      )}
+    </div>
+  </section>
+
+  <script>
+    const form = document.getElementById('vote-form') as HTMLFormElement | null;
+    if (form) {
+      const MAX = 3;
+      const PLACES = ['First', 'Second', 'Third'];
+      const list = document.getElementById('vote-names')!;
+      const note = document.getElementById('vote-note')!;
+      const bar = document.getElementById('vote-bar')!;
+      const hint = document.getElementById('vote-hint')!;
+      const submit = document.getElementById('vote-submit') as HTMLButtonElement;
+      const done = document.getElementById('vote-done')!;
+      const summary = document.getElementById('vote-summary')!;
+      const buttons = [...list.querySelectorAll<HTMLButtonElement>('button[data-id]')];
+      let picks: string[] = [];
+
+      // Take the token out of the address bar, so copying the page's address
+      // doesn't hand someone else this player's vote. A refresh still works.
+      const url = new URL(location.href);
+      const fromLink = url.searchParams.get('t');
+      let token = fromLink;
+      try {
+        if (fromLink) sessionStorage.setItem('vote-token', fromLink);
+        else token = sessionStorage.getItem('vote-token');
+      } catch {
+        // Private browsing can block storage. The link still works until a refresh.
+      }
+      if (fromLink !== null) history.replaceState({}, '', url.pathname);
+
+      const nameOf = (id: string) => buttons.find((b) => b.dataset.id === id)?.dataset.name ?? id;
+
+      function say(message: string) {
+        hint.textContent = message;
+      }
+
+      function render() {
+        for (const button of buttons) {
+          const place = picks.indexOf(button.dataset.id!);
+          button.setAttribute('aria-pressed', String(place >= 0));
+          button.querySelector('.badge')!.textContent = place >= 0 ? String(place + 1) : '';
+          button.querySelector('.sr-only')!.textContent = place >= 0 ? `${PLACES[place]} choice:` : '';
+        }
+        submit.disabled = picks.length === 0;
+        const max = Math.min(MAX, buttons.length);
+        say(picks.length === 0 ? 'Tap your favorite.'
+          : picks.length >= max ? 'All set. Tap a name to take it off.'
+          : `Now tap your ${PLACES[picks.length].toLowerCase()} choice.`);
+      }
+
+      function showDone() {
+        summary.replaceChildren(...picks.map((id) => {
+          const item = document.createElement('li');
+          item.textContent = nameOf(id);
+          return item;
+        }));
+        form!.hidden = true;
+        note.hidden = true;
+        done.hidden = false;
+      }
+
+      async function call(method: 'GET' | 'POST', body?: unknown): Promise<{ picks?: string[] }> {
+        const res = await fetch('/api/name-vote', {
+          method,
+          headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+          body: body ? JSON.stringify(body) : undefined,
+        }).catch(() => null);
+        if (!res) throw new Error("Couldn't reach the server. Check your connection and try again.");
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) throw new Error(json.error || 'Something went wrong. Please try again.');
+        return json;
+      }
+
+      list.addEventListener('click', (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-id]');
+        if (!button) return;
+        const id = button.dataset.id!;
+        if (picks.includes(id)) picks = picks.filter((p) => p !== id);
+        else if (picks.length < MAX) picks = [...picks, id];
+        else return say('You have three. Tap one to take it off first.');
+        render();
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (picks.length === 0 || submit.disabled) return;
+        submit.disabled = true;
+        say('Sending…');
+        try {
+          await call('POST', { picks });
+          showDone();
+          done.focus({ preventScroll: true });
+          done.scrollIntoView({ block: 'start' });
+        } catch (error) {
+          say((error as Error).message);
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      document.getElementById('vote-change')!.addEventListener('click', () => {
+        done.hidden = true;
+        form.hidden = false;
+        render();
+        buttons[0]?.focus({ preventScroll: true });
+        list.scrollIntoView({ block: 'center' });
+      });
+
+      async function start() {
+        // Names near the top of a list pick up extra votes, so every player
+        // gets their own order. It comes from the link, so it stays put.
+        const score = (id: string) => [...`${token}${id}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+        const order = new Map(buttons.map((b) => [b, score(b.dataset.id!)]));
+        buttons.sort((a, b) => order.get(a)! - order.get(b)!);
+        list.append(...buttons.map((b) => b.closest('li')!));
+        note.textContent = 'Checking your voting link…';
+        try {
+          const saved = await call('GET');
+          picks = (saved.picks ?? []).filter((id) => buttons.some((b) => b.dataset.id === id));
+          for (const button of buttons) button.disabled = false;
+          bar.hidden = false;
+          note.textContent = 'Tap your favorite first, then your second and third.';
+          render();
+          if (picks.length > 0) showDone();
+        } catch (error) {
+          note.textContent = (error as Error).message;
+        }
+      }
+      if (token) start();
+    }
+  </script>
+</Layout>

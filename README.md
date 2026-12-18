@@ -211,6 +211,7 @@ The bot only answers admins (`GROUPME_ADMIN_USER_IDS`); messages from anyone els
 | `STATUS` | Control group | Shows what the banner says right now. |
 | `CLEAR` | Control group | Removes the banner. |
 | `IDEAS` | Control group | Lists every league name idea sent in from `/name-the-league/`. |
+| `VOTES` | Control group | Counts the league name vote: totals, then each ranked choice round. |
 
 The control group is the private Bot Test Group. Banner commands are ignored in the main chat, and the bot never posts the call to players: whoever makes the call on game night announces it in that night's topic as usual. Banners expire on their own at 4 AM Eastern. They're stored in the `MV_STATE` KV namespace and served by `functions/api/site-status.ts` to `SiteStatusBanner.astro`. To give someone else access, add their GroupMe user id to `GROUPME_ADMIN_USER_IDS`, and add them to the Bot Test Group if they should set the banner.
 
@@ -232,6 +233,20 @@ The deadline and limits live in `src/lib/nameContest.ts` (`NAME_CONTEST`). The h
 > Help us name the league! Send your idea, plus as many slogans as you can think of, at mattsvolleyball.com/name-the-league by Tuesday, Dec 29. Players vote on the finalists starting Thursday, Dec 31, and we pick the name Sunday, Jan 3. If we go with your name, you get a free season plus swag with the new name on it.
 
 To try it locally: `npx wrangler pages dev dist --kv MV_STATE --binding GROUPME_DRY_RUN=1 --binding GROUPME_BOT_ID_TEST=x` after `npm run build`, then submit the form at `http://localhost:8788/name-the-league/`.
+
+### League name vote
+
+`/vote/` (`src/pages/vote.astro`) lets each player from last year rank up to three finalists. Votes are counted by ranked choice and only guide the decision. Dates, finalists and the counting live in `src/lib/nameVote.ts`.
+
+One vote per player comes from the personal link in their email, `/vote/?t=<token>`, built by `email/vote-link.mjs` in the private ops repo. The token is a keyed hash of the email address plus a signature, so nobody can make up a voter, and this site never holds the player list. Ballots are stored in `MV_STATE` as `name-vote:<voter id>`, so voting again replaces the first ballot. IP addresses and cookies aren't checked: players share Wi-Fi and phone carriers, and cookies are easy to clear.
+
+To open voting:
+
+1. Set `VOTE_SECRET` in the Cloudflare Pages settings (Production) to the value in the ops repo's `.env`.
+2. Reserve the domains, then fill in `FINALISTS` with names and slogans and deploy. This repo is public, so the names are out once they're pushed. Leave out who sent them.
+3. Send the `name-vote` email from the ops repo.
+
+Type `VOTES` in the Bot Test Group for the count. The API refuses votes after `NAME_VOTE.closesAt`.
 
 ## Champions (R2 filename-driven)
 
