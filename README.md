@@ -229,7 +229,7 @@ Then set the callback URL of Test Bot and Matt's Bot at [dev.groupme.com/bots](h
 
 The deadline and limits live in `src/lib/nameContest.ts` (`NAME_CONTEST`). The home page's off-season hero is the contest while it's open; after the deadline the page says voting is next. The GroupMe post is:
 
-> Help us name the league! Send your idea, plus as many slogans as you can think of, at mattsvolleyball.com/name-the-league by Sunday, Jan 3. Players vote on the finalists in January. If we go with your name, you get a free season plus swag with the new name on it.
+> Help us name the league! Send your idea, plus as many slogans as you can think of, at mattsvolleyball.com/name-the-league by Tuesday, Dec 29. Players vote on the finalists starting Thursday, Dec 31, and we pick the name Sunday, Jan 3. If we go with your name, you get a free season plus swag with the new name on it.
 
 To try it locally: `npx wrangler pages dev dist --kv MV_STATE --binding GROUPME_DRY_RUN=1 --binding GROUPME_BOT_ID_TEST=x` after `npm run build`, then submit the form at `http://localhost:8788/name-the-league/`.
 

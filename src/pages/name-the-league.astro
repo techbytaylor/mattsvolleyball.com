@@ -14,8 +14,8 @@ const open = isContestOpen(BUILD_NOW);
 
 const steps = [
   { icon: Lightbulb, title: 'Send a name', text: `Add as many slogans as you like. Send your ideas by ${CONTEST_CLOSES_LABEL}.` },
-  { icon: Vote, title: 'Players vote', text: 'We narrow the list to a few finalists, then players vote in January.' },
-  { icon: Trophy, title: 'Win a season and swag', text: 'If we go with your name, you get a free season and some of the first swag with it on.' },
+  { icon: Vote, title: 'Players vote', text: 'We narrow the list to a few finalists, then players vote starting Thursday, December 31.' },
+  { icon: Trophy, title: 'Win a season and swag', text: 'We pick the name Sunday, January 3. If it’s yours, you get a free season and some of the first swag with it on.' },
 ];
 
 const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500/50 focus:border-ocean-500 transition-colors text-ocean-800 placeholder:text-ocean-600/40';
@@ -65,7 +65,7 @@ const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white 
 
             <div id="idea-success" hidden class="bg-ocean-50 border border-ocean-200 rounded-xl p-5 mb-6" role="status">
               <h3 class="font-display font-bold text-ocean-700 text-lg mb-1">Got it!</h3>
-              <p class="text-ocean-600/80 text-sm mb-3">Your idea is in. Players vote on the finalists in January.</p>
+              <p class="text-ocean-600/80 text-sm mb-3">Your idea is in. Players vote on the finalists starting Thursday, December 31.</p>
               <button type="button" id="idea-another" class="text-ocean-600 font-semibold underline hover:text-ocean-500">Send another name</button>
             </div>
 

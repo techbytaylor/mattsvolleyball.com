@@ -17,7 +17,7 @@ const { href } = Astro.props;
     <div class="text-center md:text-left">
       <p class="font-bold text-lg md:text-xl mb-3">Help us name the league</p>
       <h1 class="font-display font-black text-[2.6rem] sm:text-6xl lg:text-7xl leading-[1.05] mb-5 text-balance">Win a free season plus swag</h1>
-      <p class="text-lg md:text-xl mb-7">Send your ideas by <strong>{CONTEST_CLOSES_LABEL}</strong>.</p>
+      <p class="text-lg md:text-xl mb-7">Send your ideas by <strong class="whitespace-nowrap">{CONTEST_CLOSES_LABEL}</strong>.</p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
         <a href={href} data-cta-type="name-the-league" class="inline-block text-center border-2 border-white bg-white hover:bg-sand-100 text-coral-600 font-bold text-xl py-4 px-10 rounded-lg transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-white">
           Send your idea

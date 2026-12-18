@@ -10,7 +10,7 @@ import { hasEtDatetimePassed } from './seasonConfig';
 
 export const NAME_CONTEST = {
   /** Last moment to send an idea, Eastern 'YYYY-MM-DD HH:MM:SS'. */
-  closesAt: '2027-01-03 23:59:59',
+  closesAt: '2026-12-29 23:59:59',
   /**
    * Ideas one IP address can send in an hour. Set well above what one person
    * needs: phones on the same carrier or Wi-Fi can share an address.
@@ -18,7 +18,7 @@ export const NAME_CONTEST = {
   maxPerHour: 20,
 };
 
-/** The deadline as players read it, e.g. "Sunday, January 3". */
+/** The deadline as players read it, e.g. "Tuesday, December 29". */
 export const CONTEST_CLOSES_LABEL = new Date(`${NAME_CONTEST.closesAt.slice(0, 10)}T12:00:00Z`)
   .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
