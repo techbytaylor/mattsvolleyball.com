@@ -1,0 +1,42 @@
+---
+// The contest graphic: a blank league shirt waiting for a name, with the prize
+// ticket tucked behind it. Text uses the site's display font.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg viewBox="0 0 460 400" class={className} role="img" aria-label="A blank shirt that says Name goes here, with a ticket for a free season">
+  <!-- Shirt -->
+  <g stroke="#231F20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M142 52 C158 84 232 84 248 52 L292 68 Q304 72 311 83 L366 168 L312 204 L288 172 L292 366 Q195 382 98 366 L102 172 L78 204 L24 168 L79 83 Q86 72 98 68 Z" fill="#F7F6F3" />
+    <path d="M142 52 C158 84 232 84 248 52 L236 48 C222 66 168 66 154 48 Z" fill="#DAD8D2" />
+    <g fill="none" stroke="#C2BFB8" stroke-width="4">
+      <path d="M104 178 Q110 150 102 124" />
+      <path d="M286 178 Q280 150 288 124" />
+      <path d="M36 160 L84 192" />
+      <path d="M354 160 L306 192" />
+      <path d="M104 350 Q195 364 286 350" />
+    </g>
+  </g>
+  <!-- The missing name -->
+  <rect x="122" y="128" width="146" height="132" rx="6" fill="none" stroke="#BB4430" stroke-width="3.5" stroke-dasharray="9 8" />
+  <g fill="#BB4430" font-family="'Montserrat Variable', Montserrat, sans-serif" font-weight="900" text-anchor="middle">
+    <text x="195" y="170" font-size="35">NAME</text>
+    <text x="195" y="207" font-size="35">GOES</text>
+    <text x="195" y="244" font-size="35">HERE</text>
+  </g>
+  <!-- Ticket, overlapping the hem -->
+  <g transform="translate(-10 203) rotate(-11 350 110)">
+    <path d="M262 62h176a8 8 0 0 1 8 8v24a16 16 0 0 0 0 32v24a8 8 0 0 1-8 8H262a8 8 0 0 1-8-8v-24a16 16 0 0 0 0-32V70a8 8 0 0 1 8-8Z" fill="#231F20" stroke="#BB4430" stroke-width="7" paint-order="stroke" />
+    <path d="M402 72v76" stroke="#F7F6F3" stroke-width="2.5" stroke-dasharray="5 6" />
+    <g fill="#F7F6F3" font-family="'Montserrat Variable', Montserrat, sans-serif" font-weight="900" text-anchor="middle">
+      <text x="336" y="104" font-size="28">FREE</text>
+      <text x="336" y="131" font-size="25">SEASON</text>
+    </g>
+    <g transform="rotate(90 424 110)" fill="#F7F6F3" font-family="'Montserrat Variable', Montserrat, sans-serif" font-weight="800" text-anchor="middle">
+      <text x="424" y="115" font-size="13">ADMIT 1</text>
+    </g>
+  </g>
+</svg>

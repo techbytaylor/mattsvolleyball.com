@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
+import NameContestHero from '../components/NameContestHero.astro';
 import { Lightbulb, Vote, Trophy } from '@lucide/astro';
 import { BUILD_NOW } from '../lib/seasonConfig';
 import { CONTEST_CLOSES_LABEL, LIMITS, isContestOpen } from '../lib/nameContest';
@@ -21,7 +22,9 @@ const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white 
 ---
 
 <Layout title="Name the League | Matt's Volleyball" description="Matt's Volleyball is getting a new name, and the league picks it. Send in your idea and win a free season plus swag with the new name on it.">
-  <PageHero title="Name the League" subtitle="We’re looking for a new name. Send us the winner and get a free season plus swag." />
+  {open
+    ? <NameContestHero href="#submit" />
+    : <PageHero title="Name the League" subtitle="Submissions are closed. Players vote next." />}
 
   <section class="py-12 md:py-20">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -31,7 +34,7 @@ const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white 
         <h2 class="font-display font-bold text-xl text-ocean-700 mb-2">Why a new name?</h2>
         <div class="text-ocean-800 leading-relaxed space-y-3">
           <p>We started out as Saeed’s Volleyball because that’s where we play. Then there was a little confusion about whose league it was, so I called it Matt’s Volleyball because, well, I’m Matt. It was only supposed to be temporary.</p>
-          <p>We’re heading into year five, and it’s not just me anymore. The night directors build the schedules, find people teams, make the weather calls and keep things moving at the courts. Having just my name on the whole thing feels a little weird.</p>
+          <p>We’re heading into year five, and it’s not just me anymore. It’s a collaborative effort. The night directors build the schedules, find people teams, make the weather calls and keep things moving at the courts. Having just my name on the whole thing feels a little weird.</p>
           <p>So help us name it. One thing to consider before you send yours: would you wear it on a shirt? Shirts and other swag are next.</p>
           <p class="font-semibold">Matt</p>
         </div>
@@ -54,7 +57,7 @@ const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white 
       </ol>
 
       <!-- Form -->
-      <div class="card p-6 md:p-8" id="submit">
+      <div class="card p-6 md:p-8 scroll-mt-24" id="submit">
         {open ? (
           <Fragment>
             <h2 class="font-display font-extrabold text-2xl md:text-3xl text-ocean-600 mb-1">Send your idea</h2>
