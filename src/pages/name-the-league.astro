@@ -6,13 +6,13 @@ import { BUILD_NOW } from '../lib/seasonConfig';
 import { CONTEST_CLOSES_LABEL, LIMITS, isContestOpen } from '../lib/nameContest';
 import { GROUPME_MAIN_URL } from '../lib/community';
 
-// Players send in a name for the league (and a slogan if they have one). The
+// Players send in a name for the league (and any slogans they have). The
 // entries go to functions/api/name-ideas.ts. After the deadline the form steps
 // aside for a "voting next" note; the API refuses late entries as well.
 const open = isContestOpen(BUILD_NOW);
 
 const steps = [
-  { icon: Lightbulb, title: 'Send a name', text: `Add a slogan if you have one. Send as many ideas as you like by ${CONTEST_CLOSES_LABEL}.` },
+  { icon: Lightbulb, title: 'Send a name', text: `Add as many slogans as you like. Send your ideas by ${CONTEST_CLOSES_LABEL}.` },
   { icon: Vote, title: 'Players vote', text: 'We narrow the list to a few finalists, then players vote in January.' },
   { icon: Trophy, title: 'Win a season and swag', text: 'If we go with your name, you get a free season and some of the first swag with it on.' },
 ];
@@ -57,7 +57,7 @@ const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white 
         {open ? (
           <Fragment>
             <h2 class="font-display font-extrabold text-2xl md:text-3xl text-ocean-600 mb-1">Send your idea</h2>
-            <p class="text-ocean-600/70 mb-6">Submissions close {CONTEST_CLOSES_LABEL}. Got more than one? Send them one at a time.</p>
+            <p class="text-ocean-600/70 mb-6">Submissions close {CONTEST_CLOSES_LABEL}. More than one name? Send each one separately.</p>
 
             <div id="idea-success" hidden class="bg-ocean-50 border border-ocean-200 rounded-xl p-5 mb-6" role="status">
               <h3 class="font-display font-bold text-ocean-700 text-lg mb-1">Got it!</h3>
@@ -73,8 +73,9 @@ const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white 
                 <input type="text" id="idea" name="idea" required minlength="2" maxlength={LIMITS.idea} autocomplete="off" enterkeyhint="next" class={inputClass} placeholder="Your idea for the league’s name" />
               </div>
               <div>
-                <label for="slogan" class="block text-sm font-semibold text-ocean-700 mb-2">Slogan <span class="font-normal text-ocean-600/60">(optional)</span></label>
-                <input type="text" id="slogan" name="slogan" maxlength={LIMITS.slogan} autocomplete="off" enterkeyhint="next" class={inputClass} placeholder="A tagline to go with it" />
+                <label for="slogans" class="block text-sm font-semibold text-ocean-700 mb-2">Slogans <span class="font-normal text-ocean-600/60">(optional)</span></label>
+                <textarea id="slogans" name="slogans" rows="4" aria-describedby="slogans-help" autocomplete="off" class={`${inputClass} resize-y`} placeholder="One per line"></textarea>
+                <p id="slogans-help" class="text-sm text-ocean-600/70 mt-1.5">The more the better. We’d like a variety for the shirts.</p>
               </div>
               <div class="grid sm:grid-cols-2 gap-5">
                 <div>
@@ -106,8 +107,8 @@ const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white 
       <p class="mt-8 text-sm text-ocean-600/70 leading-relaxed">
         The prize is one league night for one season, plus swag with the new name once it’s made. It has no cash value. If more than one
         person sends the name we choose, the first one in gets the prize. The vote guides the decision, but the
-        league makes the final call because the name also has to be available to use. We’ll only use your email
-        for this contest.
+        league makes the final call because the name also has to be available to use. By sending ideas,
+        you’re letting the league use them, including on shirts and swag. We’ll only use your email for this contest.
       </p>
     </div>
   </section>
@@ -142,7 +143,7 @@ const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white 
     document.getElementById('idea-another')?.addEventListener('click', () => {
       if (!form || !success) return;
       (form.elements.namedItem('idea') as HTMLInputElement).value = '';
-      (form.elements.namedItem('slogan') as HTMLInputElement).value = '';
+      (form.elements.namedItem('slogans') as HTMLTextAreaElement).value = '';
       success.hidden = true;
       form.hidden = false;
       (form.elements.namedItem('idea') as HTMLInputElement).focus();

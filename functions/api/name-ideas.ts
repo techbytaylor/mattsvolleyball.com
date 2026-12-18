@@ -11,8 +11,8 @@
  * GROUPME_DRY_RUN ('1' logs instead of posting).
  */
 
-import { CONTEST_PAGE_PATH, NAME_CONTEST, formatIdeaLine, isContestOpen, nameIdeaKey, parseNameIdea } from '../../src/lib/nameContest';
-import { postAsBot } from '../../src/lib/bot/groupme';
+import { CONTEST_PAGE_PATH, NAME_CONTEST, formatIdea, isContestOpen, nameIdeaKey, parseNameIdea } from '../../src/lib/nameContest';
+import { packMessages, postAsBot } from '../../src/lib/bot/groupme';
 
 interface KV {
   get(key: string): Promise<string | null>;
@@ -87,11 +87,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
 
   // Tell the control group after answering the player. A failed post never
   // costs the entry, which is already stored.
-  if (env.GROUPME_BOT_ID_TEST) {
-    waitUntil(
-      postAsBot(env.GROUPME_BOT_ID_TEST, `💡 New league name idea\n${formatIdeaLine(parsed.idea)}`, { dryRun: env.GROUPME_DRY_RUN === '1' })
-        .catch((error) => console.error('name-ideas: GroupMe post failed', error)),
-    );
+  const botId = env.GROUPME_BOT_ID_TEST;
+  if (botId) {
+    const announce = async () => {
+      const [first, ...rest] = formatIdea(parsed.idea);
+      for (const message of packMessages([`💡 New league name idea\n${first}`, ...rest])) {
+        await postAsBot(botId, message, { dryRun: env.GROUPME_DRY_RUN === '1' });
+      }
+    };
+    waitUntil(announce().catch((error) => console.error('name-ideas: GroupMe post failed', error)));
   }
 
   return answer(200, { ok: true });

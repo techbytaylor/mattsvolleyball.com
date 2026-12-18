@@ -30,7 +30,7 @@ TeamLinkt maintenance notes and endpoint references live in [teamlinkt.md](teaml
 
 Neither file is committed.
 
-- `.env` holds the R2 credentials (see [Deployment](#deployment-cloudflare-pages)). The build and the champions scripts read it.
+- `.env` holds the R2 credentials (see [Deployment](#deployment-cloudflare-pages)). The build and the champions scripts read it. It also holds `BREVO_API_KEY` for [email campaigns](#email-campaigns-brevo).
 - `.groupme.local.json` holds a GroupMe user access token as `{ "access_token": "..." }`. The GroupMe scripts read the token from the `GROUPME_TOKEN` environment variable, so pass it in when running one locally:
 
 ```bash
@@ -225,13 +225,27 @@ Then set the callback URL of Test Bot and Matt's Bot at [dev.groupme.com/bots](h
 
 ### Name the League contest
 
-`/name-the-league/` (`src/pages/name-the-league.astro`) takes league name ideas: name, email, the league name and an optional slogan. The form posts to `functions/api/name-ideas.ts`, which stores each entry as its own key (`name-idea:<time>:<id>`) in the `MV_STATE` KV namespace and pings the control group through `GROUPME_BOT_ID_TEST`, so new ideas show up in the Bot Test Group as they arrive. `IDEAS` in that group lists them all. Emails are never posted to GroupMe; look the winner's up in the KV namespace in the Cloudflare dashboard. Entries are capped at 20 an hour per IP address, a hidden honeypot field drops bots, and late entries are refused once the deadline passes.
+`/name-the-league/` (`src/pages/name-the-league.astro`) takes league name ideas: name, email, the league name and optional slogans (one per line, up to 20). The form posts to `functions/api/name-ideas.ts`, which stores each entry as its own key (`name-idea:<time>:<id>`) in the `MV_STATE` KV namespace and pings the control group through `GROUPME_BOT_ID_TEST`, so new ideas show up in the Bot Test Group as they arrive. `IDEAS` in that group lists them all. Emails are never posted to GroupMe; look the winner's up in the KV namespace in the Cloudflare dashboard. Entries are capped at 20 an hour per IP address, a hidden honeypot field drops bots, and late entries are refused once the deadline passes.
 
 The deadline and limits live in `src/lib/nameContest.ts` (`NAME_CONTEST`). The home page's off-season hero is the contest while it's open; after the deadline the page says voting is next. The announcement email for Brevo is `emails/name-the-league.html`, and the matching GroupMe post is:
 
-> Help us name the league! Send your idea (and a slogan if you have one) at mattsvolleyball.com/name-the-league by Sunday, Jan 3. Players vote on the finalists in January. If we go with your name, you get a free season plus swag with the new name on it.
+> Help us name the league! Send your idea, plus as many slogans as you can think of, at mattsvolleyball.com/name-the-league by Sunday, Jan 3. Players vote on the finalists in January. If we go with your name, you get a free season plus swag with the new name on it.
 
 To try it locally: `npx wrangler pages dev dist --kv MV_STATE --binding GROUPME_DRY_RUN=1 --binding GROUPME_BOT_ID_TEST=x` after `npm run build`, then submit the form at `http://localhost:8788/name-the-league/`.
+
+## Email campaigns (Brevo)
+
+`scripts/brevo.mjs` turns a template in `emails/` into a Brevo campaign. It needs `BREVO_API_KEY` in `.env`: create one in Brevo under Settings > SMTP & API > API Keys (it starts with `xkeysib-`).
+
+```bash
+npm run brevo                                        # check the key; show senders, lists, campaigns
+npm run brevo -- draft emails/name-the-league.html --list 3
+npm run brevo -- test 12 --to you@example.com
+npm run brevo -- send 12                             # shows the recipients, sends nothing
+npm run brevo -- send 12 --yes                       # sends to the whole list
+```
+
+Campaigns go out from matt@mattsvolleyball.com unless you pass `--sender <id>`. The subject comes from the template's `<title>` unless you pass `--subject`. Templates need an `{{ unsubscribe }}` link in the footer, and the notes at the top of the file are left out of the email.
 
 ## Champions (R2 filename-driven)
 

@@ -34,13 +34,13 @@ export interface NameIdea {
   idea: string;
   name: string;
   email: string;
-  /** Optional tagline to go with the name. */
-  slogan: string;
+  /** Optional taglines, as many as they like. */
+  slogans: string[];
   /** ISO time the entry arrived. */
   at: string;
 }
 
-export const LIMITS = { idea: 40, name: 60, email: 120, slogan: 120 } as const;
+export const LIMITS = { idea: 40, name: 60, email: 120, slogan: 120, slogans: 20 } as const;
 
 type Fields = Record<string, unknown>;
 
@@ -56,7 +56,10 @@ export function parseNameIdea(fields: Fields, now: Date = new Date()): { ok: tru
   const idea = text(fields.idea, LIMITS.idea + 1);
   const name = text(fields.name, LIMITS.name + 1);
   const email = text(fields.email, LIMITS.email + 1).toLowerCase();
-  const slogan = text(fields.slogan, LIMITS.slogan + 1);
+  // One per line.
+  const slogans = [...new Set(
+    String(fields.slogans ?? '').split(/[\r\n]+/).map((line) => text(line, LIMITS.slogan + 1)).filter(Boolean),
+  )];
 
   if (idea.length < 2) return { ok: false, error: 'Type the name you have in mind.' };
   if (idea.length > LIMITS.idea) return { ok: false, error: `Keep the name under ${LIMITS.idea} characters.` };
@@ -65,9 +68,10 @@ export function parseNameIdea(fields: Fields, now: Date = new Date()): { ok: tru
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > LIMITS.email) {
     return { ok: false, error: 'Enter a valid email so we can reach you if you win.' };
   }
-  if (slogan.length > LIMITS.slogan) return { ok: false, error: `Keep the slogan under ${LIMITS.slogan} characters.` };
+  if (slogans.length > LIMITS.slogans) return { ok: false, error: `That's a lot of slogans! Send up to ${LIMITS.slogans} at a time.` };
+  if (slogans.some((s) => s.length > LIMITS.slogan)) return { ok: false, error: `Keep each slogan under ${LIMITS.slogan} characters, one per line.` };
 
-  return { ok: true, idea: { idea, name, email, slogan, at: now.toISOString() } };
+  return { ok: true, idea: { idea, name, email, slogans, at: now.toISOString() } };
 }
 
 /** KV key for an entry: sorts by arrival, and two entries in the same millisecond stay apart. */
@@ -75,9 +79,15 @@ export function nameIdeaKey(idea: NameIdea, id: string = crypto.randomUUID().sli
   return `${NAME_IDEA_PREFIX}${idea.at}:${id}`;
 }
 
-/** One entry for the control group: the name, its slogan if any, and who sent it. */
-export function formatIdeaLine(idea: NameIdea): string {
-  return `“${idea.idea}”${idea.slogan ? ` · ${idea.slogan}` : ''} — ${idea.name}`;
+/**
+ * One entry for the control group: the name and who sent it, then the slogans.
+ * Split every five slogans so packMessages can keep each post under GroupMe's limit.
+ */
+export function formatIdea(idea: NameIdea): string[] {
+  const lines = (idea.slogans ?? []).map((s) => `• ${s}`);
+  const sections = [[`“${idea.idea}” — ${idea.name}`, ...lines.slice(0, 5)].join('\n')];
+  for (let i = 5; i < lines.length; i += 5) sections.push(lines.slice(i, i + 5).join('\n'));
+  return sections;
 }
 
 /** Sections for the IDEAS command: a heading, then every entry. Emails stay in KV, out of the group chat. */
@@ -85,6 +95,9 @@ export function formatIdeasReport(ideas: NameIdea[], now: Date = new Date()): st
   if (ideas.length === 0) return ['💡 No league name ideas yet.'];
   const status = isContestOpen(now) ? `open until ${CONTEST_CLOSES_LABEL}` : 'closed';
   const header = `💡 ${ideas.length} league name idea${ideas.length === 1 ? '' : 's'} (${status})`;
-  const lines = ideas.map((idea, i) => `${i + 1}. ${formatIdeaLine(idea)}`);
+  const lines = ideas.flatMap((idea, i) => {
+    const [first, ...rest] = formatIdea(idea);
+    return [`${i + 1}. ${first}`, ...rest];
+  });
   return [header, ...lines];
 }
