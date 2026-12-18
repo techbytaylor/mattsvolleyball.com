@@ -5,10 +5,10 @@ import { Check } from '@lucide/astro';
 import { BUILD_NOW } from '../lib/seasonConfig';
 import { FINALISTS, NAME_VOTE, VOTE_CLOSES_LABEL, finalistId, voteState } from '../lib/nameVote';
 
-// Players rank up to three finalists for the league's new name. Voting needs
-// the personal link from the email (/vote/?t=...), which is what keeps it to
-// one vote each. Without one, the names still show but can't be picked.
-// Ballots go to functions/api/name-vote.ts.
+// Rank up to three finalists for the league's new name. Voting needs a personal
+// link (/vote/?t=...), which is what keeps it to one vote each. Without one,
+// the names still show but can't be picked, and a small form emails the visitor
+// their link (functions/api/vote-link.ts). Ballots go to functions/api/name-vote.ts.
 const state = voteState(BUILD_NOW);
 
 const subtitle = {
@@ -31,7 +31,7 @@ const subtitle = {
     <div class="max-w-2xl mx-auto px-4 sm:px-6">
       {state === 'soon' && (
         <p class="text-center text-lg text-ocean-700 leading-relaxed">
-          Everyone who played with us in 2026 gets a personal voting link by email. Still have a name in mind? <a class="font-semibold underline" href="/name-the-league/">See the contest</a>.
+          Everyone who played with us in 2026 gets a personal voting link by email, and so does anyone who <a class="font-semibold underline" href="/name-the-league/">sends in a name</a>.
         </p>
       )}
 
@@ -42,8 +42,22 @@ const subtitle = {
       {state === 'open' && (
         <Fragment>
           <p id="vote-note" class="text-lg text-ocean-700 leading-relaxed mb-6" role="status">
-            To vote, open the link in the email we sent you. Can’t find it? Check your spam folder or <a class="font-semibold underline" href="/contact/">contact us</a>.
+            To vote, open the link we emailed you. Don’t have one? Enter your email and we’ll send it.
           </p>
+
+          <form id="link-form" novalidate class="mb-8">
+            <label for="link-email" class="block text-sm font-semibold text-ocean-700 mb-2">Email</label>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input type="email" id="link-email" name="email" required maxlength="120" autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="your@email.com" class="w-full min-w-0 px-4 py-3 rounded-lg border border-sand-500 bg-white text-ocean-800 placeholder:text-ocean-600 focus:outline-none focus:ring-2 focus:ring-ocean-500/50 focus:border-ocean-500" />
+              <button type="submit" id="link-submit" class="shrink-0 bg-coral-500 hover:bg-coral-600 text-white font-bold text-lg py-3 px-6 rounded-lg transition-colors disabled:opacity-60 disabled:cursor-wait focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ocean-600">Email my link</button>
+            </div>
+            <!-- Honeypot: hidden from people, filled by bots. -->
+            <div class="hidden" aria-hidden="true">
+              <label for="link-website">Website</label>
+              <input type="text" id="link-website" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+            <p id="link-message" hidden class="mt-3 font-semibold text-ocean-700" role="status"></p>
+          </form>
 
           <form id="vote-form" novalidate>
             <ul id="vote-names" class="space-y-3" aria-label="Names to vote for">
@@ -109,6 +123,9 @@ const subtitle = {
       const bar = document.getElementById('vote-bar')!;
       const hint = document.getElementById('vote-hint')!;
       const submit = document.getElementById('vote-submit') as HTMLButtonElement;
+      const linkForm = document.getElementById('link-form') as HTMLFormElement;
+      const linkSubmit = document.getElementById('link-submit') as HTMLButtonElement;
+      const linkMessage = document.getElementById('link-message')!;
       const done = document.getElementById('vote-done')!;
       const summary = document.getElementById('vote-summary')!;
       const buttons = [...list.querySelectorAll<HTMLButtonElement>('button[data-id]')];
@@ -158,10 +175,10 @@ const subtitle = {
         done.hidden = false;
       }
 
-      async function call(method: 'GET' | 'POST', body?: unknown): Promise<{ picks?: string[] }> {
-        const res = await fetch('/api/name-vote', {
+      async function call(method: 'GET' | 'POST', body?: unknown, path = '/api/name-vote'): Promise<{ picks?: string[] }> {
+        const res = await fetch(path, {
           method,
-          headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+          headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
           body: body ? JSON.stringify(body) : undefined,
         }).catch(() => null);
         if (!res) throw new Error("Couldn't reach the server. Check your connection and try again.");
@@ -205,7 +222,24 @@ const subtitle = {
         list.scrollIntoView({ block: 'center' });
       });
 
+      linkForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!linkForm.reportValidity()) return;
+        linkSubmit.disabled = true;
+        linkMessage.hidden = false;
+        linkMessage.textContent = 'Sending…';
+        try {
+          await call('POST', Object.fromEntries(new FormData(linkForm)), '/api/vote-link');
+          linkMessage.textContent = 'Sent. Open the link in that email to vote. If you don’t see it in a few minutes, check your spam folder.';
+        } catch (error) {
+          linkMessage.textContent = (error as Error).message;
+        } finally {
+          linkSubmit.disabled = false;
+        }
+      });
+
       async function start() {
+        linkForm.hidden = true;
         // Names near the top of a list pick up extra votes, so every player
         // gets their own order. It comes from the link, so it stays put.
         const score = (id: string) => [...`${token}${id}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
@@ -223,6 +257,7 @@ const subtitle = {
           if (picks.length > 0) showDone();
         } catch (error) {
           note.textContent = (error as Error).message;
+          linkForm.hidden = false;
         }
       }
       if (token) start();

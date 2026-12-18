@@ -1,15 +1,21 @@
-// The league name vote: each player from last year ranks up to three finalists.
-// The result guides the decision, it doesn't make it.
+// The league name vote: rank up to three finalists. The result guides the
+// decision, it doesn't make it.
 //
-// Shared by the page (src/pages/vote.astro), the Pages Function that stores
-// ballots (functions/api/name-vote.ts) and the VOTES bot command.
+// Shared by the page (src/pages/vote.astro), the Pages Functions that store
+// ballots (functions/api/name-vote.ts) and email links
+// (functions/api/vote-link.ts), and the VOTES bot command.
 //
-// One vote per player comes from the link, not from IP addresses or cookies.
-// Every player is emailed a link holding a voter id and a signature made with
-// VOTE_SECRET (localvolleyballco-ops, email/vote-link.mjs). Ballots live in the
-// MV_STATE KV namespace under `name-vote:<voter id>`, so voting again replaces
-// the first ballot instead of adding one. The id is a keyed hash of the email
-// address, so this site never holds the player list.
+// One vote each comes from the link, not from IP addresses or cookies. A link
+// holds a voter id and a signature made with VOTE_SECRET. Last year's players
+// and everyone who sent in a name get theirs from localvolleyballco-ops
+// (email/vote-link.mjs, which has to build the same links as this file);
+// anyone else can ask for one on the page. Ballots live in the MV_STATE KV
+// namespace under `name-vote:<voter id>`, so voting again replaces the first
+// ballot instead of adding one.
+//
+// The id is a keyed hash of the email address, so this site never holds the
+// player list. PLAYER_IDS_KEY holds the ids of last year's players, which is
+// how VOTES counts them apart from everyone else.
 
 import { hasEtDatetimePassed } from './seasonConfig';
 
@@ -25,6 +31,10 @@ export const NAME_VOTE = {
   /** Last moment to vote, Eastern 'YYYY-MM-DD HH:MM:SS'. */
   closesAt: '2027-01-02 23:59:59',
   maxPicks: 3,
+  /** Limits on links asked for from the page. Phones on one carrier can share an IP address. */
+  linksPerIpHourly: 30,
+  linksPerVoterDaily: 3,
+  linksDaily: 100,
 };
 
 /**
@@ -38,6 +48,8 @@ export const VOTE_CLOSES_LABEL = new Date(`${NAME_VOTE.closesAt.slice(0, 10)}T12
   .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
 export const NAME_VOTE_PREFIX = 'name-vote:';
+/** KV key for the JSON list of voter ids that belong to last year's players. */
+export const PLAYER_IDS_KEY = 'vote-player-ids';
 
 export type VoteState = 'soon' | 'open' | 'closed';
 
@@ -51,15 +63,40 @@ export function finalistId(finalist: Finalist): string {
   return finalist.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+const encoder = new TextEncoder();
+const hmacKey = (secret: string) =>
+  crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+
+async function hmac(text: string, secret: string): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.sign('HMAC', await hmacKey(secret), encoder.encode(text)));
+}
+
+const base64url = (bytes: Uint8Array) =>
+  btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/** One spelling per inbox: name+tag@ is name@, and Gmail ignores dots. */
+export function voterEmail(email: string): string {
+  const [, local, domain] = /^(.+)@(.+)$/.exec(email.trim().toLowerCase()) ?? ['', email, ''];
+  const name = local.split('+')[0];
+  return domain === 'gmail.com' || domain === 'googlemail.com' ? `${name.replace(/\./g, '')}@gmail.com` : `${name}@${domain}`;
+}
+
+export async function voterId(email: string, secret: string): Promise<string> {
+  return base64url((await hmac(`voter:${voterEmail(email)}`, secret)).subarray(0, 16));
+}
+
+/** The token in a voter's link. */
+export async function voteToken(voter: string, secret: string): Promise<string> {
+  return `${voter}.${base64url(await hmac(`vote:${voter}`, secret))}`;
+}
+
 /** The voter id from a link's token, or null when the signature doesn't match. */
 export async function voterFromToken(token: string, secret: string): Promise<string | null> {
   const match = /^([\w-]{22})\.([\w-]{43})$/.exec(token);
   if (!match) return null;
   const [, voter, signature] = match;
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
   const bytes = Uint8Array.from(atob(signature.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-  return (await crypto.subtle.verify('HMAC', key, bytes, encoder.encode(`vote:${voter}`))) ? voter : null;
+  return (await crypto.subtle.verify('HMAC', await hmacKey(secret), bytes, encoder.encode(`vote:${voter}`))) ? voter : null;
 }
 
 /** Check a ballot: one to three different finalists, favorite first. */
@@ -131,14 +168,19 @@ export function tally(ballots: string[][], ids: string[]): Tally {
   return { rounds, winners: [] };
 }
 
-/** Sections for the VOTES command. Totals only: ballots are stored without names. */
-export function formatVoteReport(ballots: string[][], finalists: Finalist[] = FINALISTS, now: Date = new Date()): string[] {
-  if (ballots.length === 0) return ['🗳️ No votes yet.'];
+export interface Ballot {
+  voter: string;
+  picks: string[];
+}
+
+/** One group's count: the totals and who leads, the picks, then each round. */
+function formatGroup(title: string, ballots: string[][], finalists: Finalist[], final: boolean): string[] {
+  const heading = `${title}: ${ballots.length} vote${ballots.length === 1 ? '' : 's'}`;
+  if (ballots.length === 0) return [heading];
   const names = new Map(finalists.map((f) => [finalistId(f), f.name]));
   const name = (id: string) => names.get(id) ?? id;
   const { rounds, winners } = tally(ballots, [...names.keys()]);
 
-  const state = voteState(now) === 'closed' ? 'final' : `open until ${VOTE_CLOSES_LABEL}`;
   const picks = rounds[0].counts.map(([id]) => {
     const at = [0, 1, 2].map((place) => ballots.filter((b) => b[place] === id).length);
     return `${name(id)}: ${at.join(' / ')}`;
@@ -147,13 +189,32 @@ export function formatVoteReport(ballots: string[][], finalists: Finalist[] = FI
     const line = `Round ${i + 1}: ${counts.map(([id, n]) => `${name(id)} ${n}`).join(', ')}`;
     return out ? `${line}\n${name(out)} is out${coinToss ? ' (dead even with another name, so this was arbitrary)' : ''}.` : line;
   });
-  const lead = winners.length > 1
-    ? `🤝 Tied: ${winners.map(name).join(' and ')}`
-    : `🏆 ${voteState(now) === 'closed' ? 'Winner' : 'Leading'}: ${name(winners[0])}`;
+  const lead = winners.length === 0 ? 'No votes for the names on the ballot.'
+    : winners.length > 1 ? `🤝 Tied: ${winners.map(name).join(' and ')}`
+    : `🏆 ${final ? 'Winner' : 'Leading'}: ${name(winners[0])}`;
 
+  return [`${heading}\n${lead}`, `First / second / third picks\n${picks.join('\n')}`, ...steps];
+}
+
+/**
+ * Sections for the VOTES command: last year's players first, then everyone
+ * else, never added together. Totals only, since ballots are stored without
+ * names. `players` is null when the list of player ids hasn't been loaded.
+ */
+export function formatVoteReport(ballots: Ballot[], players: Set<string> | null, finalists: Finalist[] = FINALISTS, now: Date = new Date()): string[] {
+  if (ballots.length === 0) return ['🗳️ No votes yet.'];
+  const final = voteState(now) === 'closed';
+  const header = `🗳️ League name vote (${final ? 'final' : `open until ${VOTE_CLOSES_LABEL}`})`;
+  if (!players) {
+    return [
+      `${header}\n⚠️ The list of 2026 players isn't loaded, so everyone is counted together.`,
+      ...formatGroup('All votes', ballots.map((b) => b.picks), finalists, final),
+    ];
+  }
+  const group = (isPlayer: boolean) => ballots.filter((b) => players.has(b.voter) === isPlayer).map((b) => b.picks);
   return [
-    `🗳️ ${ballots.length} vote${ballots.length === 1 ? '' : 's'} (${state})\n${lead}`,
-    `First / second / third picks\n${picks.join('\n')}`,
-    ...steps,
+    header,
+    ...formatGroup('2026 PLAYERS', group(true), finalists, final),
+    ...formatGroup('EVERYONE ELSE', group(false), finalists, final),
   ];
 }

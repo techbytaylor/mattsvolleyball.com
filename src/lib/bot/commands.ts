@@ -123,7 +123,7 @@ export const ADMIN_HELP_TEXT = [
   'Banners come down on their own at 4 AM.',
   '',
   'IDEAS  every league name idea sent in so far (mattsvolleyball.com/name-the-league)',
-  'VOTES  the league name vote so far',
+  'VOTES  the league name vote so far, 2026 players and everyone else apart',
   '',
   HELP_TEXT,
 ].join('\n');

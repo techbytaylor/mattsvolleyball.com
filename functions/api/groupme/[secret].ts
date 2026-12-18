@@ -26,7 +26,7 @@
 import { parseCommand, replyFor, statusWording, etToday } from '../../../src/lib/bot/commands';
 import { postAsBot, packMessages, MAIN_GROUP_ID, CONTROL_GROUP_ID } from '../../../src/lib/bot/groupme';
 import { NAME_IDEA_PREFIX, formatIdeasReport, type NameIdea } from '../../../src/lib/nameContest';
-import { NAME_VOTE_PREFIX, formatVoteReport } from '../../../src/lib/nameVote';
+import { NAME_VOTE_PREFIX, PLAYER_IDS_KEY, formatVoteReport } from '../../../src/lib/nameVote';
 import { STATUS_KEY, secondsUntilEtFourAm, type SiteStatus } from '../../../src/lib/bot/siteStatus';
 
 interface KV {
@@ -132,8 +132,12 @@ async function handle(msg: GroupMeMessage, env: Env): Promise<void> {
         await reply('⚠️ Storage (MV_STATE) isn\'t set up, so there is nothing to count.');
         return;
       }
-      const ballots = (await listKeys(env.MV_STATE, NAME_VOTE_PREFIX)).map((k) => (k.metadata as { picks?: string[] })?.picks ?? []);
-      for (const text of packMessages(formatVoteReport(ballots))) await reply(text);
+      const ballots = (await listKeys(env.MV_STATE, NAME_VOTE_PREFIX)).map((k) => ({
+        voter: k.name.slice(NAME_VOTE_PREFIX.length),
+        picks: (k.metadata as { picks?: string[] })?.picks ?? [],
+      }));
+      const players = await env.MV_STATE.get(PLAYER_IDS_KEY);
+      for (const text of packMessages(formatVoteReport(ballots, players ? new Set(JSON.parse(players)) : null))) await reply(text);
       return;
     }
 

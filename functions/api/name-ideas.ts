@@ -13,6 +13,7 @@
 
 import { CONTEST_PAGE_PATH, NAME_CONTEST, formatIdea, isContestOpen, nameIdeaKey, parseNameIdea } from '../../src/lib/nameContest';
 import { packMessages, postAsBot } from '../../src/lib/bot/groupme';
+import { overLimit } from '../../src/lib/rateLimit';
 
 interface KV {
   get(key: string): Promise<string | null>;
@@ -26,20 +27,6 @@ interface Env {
 }
 
 const CLOSED_MESSAGE = 'Submissions are closed. Thanks to everyone who sent a name in!';
-
-/** Count this address's entries in the last hour; true when it's over the limit. */
-async function overLimit(kv: KV, ip: string): Promise<boolean> {
-  const key = `ratelimit:name-ideas:${ip}`;
-  try {
-    const count = Number((await kv.get(key)) ?? 0) + 1;
-    await kv.put(key, String(count), { expirationTtl: 3600 });
-    return count > NAME_CONTEST.maxPerHour;
-  } catch (error) {
-    // KV allows one write a second per key. A miscount never costs a real entry.
-    console.error('name-ideas: rate limit check failed', error);
-    return false;
-  }
-}
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
   const type = request.headers.get('Content-Type') ?? '';
@@ -74,7 +61,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
   }
 
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  if (await overLimit(env.MV_STATE, ip)) {
+  if (await overLimit(env.MV_STATE, `name-ideas:${ip}`, NAME_CONTEST.maxPerHour, 3600)) {
     return answer(429, { ok: false, error: "That's plenty for one hour. Come back later with more." });
   }
 

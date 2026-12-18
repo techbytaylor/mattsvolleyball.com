@@ -34,7 +34,7 @@ async function check(request: Request, env: Env): Promise<{ key: string; kv: KV 
   }
   const token = (request.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
   const voter = await voterFromToken(token, env.VOTE_SECRET);
-  if (!voter) return fail(401, "That voting link isn't complete. Open it again from your email.");
+  if (!voter) return fail(401, "That voting link isn't complete. Open it again from your email, or enter your email for a new one.");
   const state = voteState();
   if (state === 'closed') return fail(410, `Voting closed ${VOTE_CLOSES_LABEL}. Thanks for playing along!`);
   if (state === 'soon') return fail(409, "Voting hasn't started yet.");
