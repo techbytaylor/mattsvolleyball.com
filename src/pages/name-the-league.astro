@@ -21,7 +21,7 @@ const steps = [
 const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500/50 focus:border-ocean-500 transition-colors text-ocean-800 placeholder:text-ocean-600/40';
 ---
 
-<Layout title="Name the League | Matt's Volleyball" description="Matt's Volleyball is getting a new name, and the league picks it. Send in your idea and win a free season plus swag with the new name on it.">
+<Layout title="Name the League | Matt's Volleyball" description="Matt's Volleyball is getting a new name. Send in your idea, vote on the finalists, and you could win a free season plus swag with the new name on it.">
   {open
     ? <NameContestHero href="#submit" />
     : <PageHero title="Name the League" subtitle="Submissions are closed. Players vote next." />}
@@ -74,7 +74,8 @@ const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white 
             <form id="idea-form" action="/api/name-ideas" method="POST" class="space-y-5" novalidate>
               <div>
                 <label for="idea" class="block text-sm font-semibold text-ocean-700 mb-2">League name *</label>
-                <input type="text" id="idea" name="idea" required minlength="2" maxlength={LIMITS.idea} autocomplete="off" enterkeyhint="next" class={inputClass} placeholder="Your idea for the league’s name" />
+                <input type="text" id="idea" name="idea" required minlength="2" maxlength={LIMITS.idea} autocomplete="off" enterkeyhint="next" aria-describedby="idea-help" class={inputClass} placeholder="Your idea for the league’s name" />
+                <p id="idea-help" class="text-sm text-ocean-600/70 mt-1.5">Short, easy to say, and easy to spell when you tell someone the website. Skip names another league already uses.</p>
               </div>
               <div>
                 <label for="slogans" class="block text-sm font-semibold text-ocean-700 mb-2">Slogans <span class="font-normal text-ocean-600/60">(optional)</span></label>
@@ -108,12 +109,12 @@ const inputClass = 'w-full px-4 py-3 rounded-xl border border-sand-300 bg-white 
       </div>
 
       <!-- Fine print -->
-      <p class="mt-8 text-sm text-ocean-600/70 leading-relaxed">
-        The prize is one league night for one season, plus swag with the new name once it’s made. It has no cash value. If more than one
-        person sends the name we choose, the first one in gets the prize. The vote guides the decision, but the
-        league makes the final call because the name also has to be available to use. By sending ideas,
-        you’re letting the league use them, including on shirts and swag. We’ll only use your email for this contest.
-      </p>
+      <div class="mt-8 text-sm text-ocean-600/70 leading-relaxed space-y-3">
+        <p><strong>The prize</strong> is one league night for one season, plus swag with the new name once it’s made. It has no cash value. If more than one person sends the name we choose, the first one in gets the prize.</p>
+        <p><strong>Who can win:</strong> Night directors can enter and win. Matt can enter but can’t win. If we go with one of Matt’s names, the free season goes to whoever sent the highest-voted name that isn’t Matt’s.</p>
+        <p><strong>The final call is ours.</strong> The vote guides the decision, but a name has to be available. That means no other league is using it, there’s no trademark problem, and we can get the website.</p>
+        <p><strong>Your ideas:</strong> By sending them, you’re letting the league use them, including on shirts and swag. We’ll only use your email for this contest.</p>
+      </div>
     </div>
   </section>
 
