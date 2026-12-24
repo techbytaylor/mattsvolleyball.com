@@ -2,9 +2,11 @@
 import ContestShirt from './ContestShirt.astro';
 import WaveDivider from './WaveDivider.astro';
 import { CONTEST_CLOSES_LABEL } from '../lib/nameContest';
+import { NAME_CONTEST_COPY } from '../lib/homePromo';
 
 // The "Name the League" hero, shared by the home page and the contest page so
-// both match the announcement email. Slot: extra buttons or notes.
+// both match the announcement email. Slot: extra buttons or notes. The words
+// come from homePromo.ts, which also feeds /hero.json for the league's app.
 interface Props {
   /** Where the main button goes. */
   href: string;
@@ -15,12 +17,12 @@ const { href } = Astro.props;
 <section class="relative overflow-hidden bg-coral-500 text-white">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-6 md:pt-16 md:pb-8 grid md:grid-cols-[1.15fr_1fr] gap-8 md:gap-10 items-center">
     <div class="text-center md:text-left">
-      <p class="font-bold text-lg md:text-xl mb-3">Help us name the league</p>
-      <h1 class="font-display font-black text-[2.6rem] sm:text-6xl lg:text-7xl leading-[1.05] mb-5 text-balance">Win a free season plus swag</h1>
-      <p class="text-lg md:text-xl mb-7">Send your ideas by <strong class="whitespace-nowrap">{CONTEST_CLOSES_LABEL}</strong>.</p>
+      <p class="font-bold text-lg md:text-xl mb-3">{NAME_CONTEST_COPY.lead}</p>
+      <h1 class="font-display font-black text-[2.6rem] sm:text-6xl lg:text-7xl leading-[1.05] mb-5 text-balance">{NAME_CONTEST_COPY.headline}</h1>
+      <p class="text-lg md:text-xl mb-7">{NAME_CONTEST_COPY.linePrefix} <strong class="whitespace-nowrap">{CONTEST_CLOSES_LABEL}</strong>.</p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
         <a href={href} data-cta-type="name-the-league" class="inline-block text-center border-2 border-white bg-white hover:bg-sand-100 text-coral-600 font-bold text-xl py-4 px-10 rounded-lg transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-white">
-          Send your idea
+          {NAME_CONTEST_COPY.action}
         </a>
         <slot name="actions" />
       </div>

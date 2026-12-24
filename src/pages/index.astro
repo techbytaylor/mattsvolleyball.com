@@ -11,7 +11,7 @@ import { getRegistrationData, formatDate, formatFullDate } from '../lib/registra
 import { BUILD_NOW, UPCOMING_SEASON_ID, UPCOMING_SEASON_LABEL, UPCOMING_REG_OPEN_DATETIME, UPCOMING_SEASON_START_LABEL, UPCOMING_REGULAR_SEASON_WEEKS, HAS_UPCOMING_SEASON_STARTED, hasEtDatetimePassed, NEXT_NEXT_SEASON_LABEL, ACTIVE_SEASON_LABEL, IS_OFFSEASON, springSeasonAt } from '../lib/seasonConfig';
 import { Beer, UtensilsCrossed, Umbrella, Music, Volleyball } from '@lucide/astro';
 import { GROUPME_MAIN_URL, GROUPME_ICON_PATH } from '../lib/community';
-import { isContestOpen } from '../lib/nameContest';
+import { homePromo } from '../lib/homePromo';
 
 const champions = await getChampions();
 const { seasonLabel, regStatus, seasonDates, earliestOpen, hasOpenRegistration, openRegDay, openRegNextClose, openRegAllOpen, openRegCloseDatesDiffer, regCards, registrationKnown } = await getRegistrationData({ preferredSeasonId: UPCOMING_SEASON_ID });
@@ -70,7 +70,8 @@ const offseasonPromo = `${UPCOMING_SEASON_LABEL} is a wrap. Leagues return the w
 const offseasonSignupNote = `Sign-ups open in ${spring.signupsMonth}`;
 // The off-season hero belongs to the "Name the League" contest while submissions
 // are open, then goes back to spring. Registration always outranks the contest.
-const showNameContest = IS_OFFSEASON && isContestOpen(BUILD_NOW);
+// One rule for the page and for /hero.json, which the app reads: homePromo.
+const showNameContest = homePromo(BUILD_NOW) !== null;
 const heroDatesText = IS_OFFSEASON
   ? `${offseasonSignupNote} · Join the GroupMe to hear first.`
   : HAS_UPCOMING_SEASON_STARTED

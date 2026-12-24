@@ -1,0 +1,5 @@
+# The league's app reads the hero from another origin (its web build) and
+# should see a change within minutes. See src/pages/hero.json.ts.
+/hero.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
