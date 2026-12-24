@@ -44,6 +44,19 @@ export const NAME_VOTE = {
  */
 export const FINALISTS: Finalist[] = [];
 
+export interface OtherIdea {
+  name: string;
+  /** One short line on why it isn't on the ballot. */
+  reason: string;
+}
+
+/**
+ * Ideas that didn't make the ballot, each with the reason, shown under it.
+ * Fill this in on the same deploy as FINALISTS, never before, and never add
+ * who sent a name in.
+ */
+export const OTHER_IDEAS: OtherIdea[] = [];
+
 export const VOTE_CLOSES_LABEL = new Date(`${NAME_VOTE.closesAt.slice(0, 10)}T12:00:00Z`)
   .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 

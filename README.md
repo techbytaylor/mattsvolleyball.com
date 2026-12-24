@@ -243,7 +243,7 @@ One vote each comes from a personal link, `/vote/?t=<token>`. Last year's player
 To open voting:
 
 1. Set `VOTE_SECRET` and `BREVO_API_KEY` in the Cloudflare Pages settings (Production) to the values in the ops repo's `.env`, then load the player ids with `email/vote-list.mjs` there.
-2. Reserve the domains, then fill in `FINALISTS` with names and slogans and deploy. This repo is public, so the names are out once they're pushed. Leave out who sent them.
+2. Reserve the domains, then fill in `FINALISTS` with names and slogans and deploy. This repo is public, so the names are out once they're pushed. Leave out who sent them. In the same deploy, fill in `OTHER_IDEAS` with the rest of the ideas and a one-line reason each (the draft is in the ops repo, docs/other-ideas.md).
 3. Send the `name-vote` email from the ops repo, to the players and then to the people who sent in a name.
 
 Type `VOTES` in the Bot Test Group for the count. The 2026 players are counted apart from everyone else, using the hashed ids in the `vote-player-ids` KV key. The API refuses votes after `NAME_VOTE.closesAt`.

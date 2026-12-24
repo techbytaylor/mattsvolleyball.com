@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import WaveDivider from '../components/WaveDivider.astro';
 import { Check } from '@lucide/astro';
 import { BUILD_NOW } from '../lib/seasonConfig';
-import { FINALISTS, NAME_VOTE, VOTE_CLOSES_LABEL, finalistId, voteState } from '../lib/nameVote';
+import { FINALISTS, NAME_VOTE, OTHER_IDEAS, VOTE_CLOSES_LABEL, finalistId, voteState } from '../lib/nameVote';
 
 // Rank up to three finalists for the league's new name. Voting needs a personal
 // link (/vote/?t=...), which is what keeps it to one vote each. Without one,
@@ -104,6 +104,21 @@ const subtitle = {
             <p class="mt-4 text-ocean-600 leading-relaxed">You can change it until the end of {VOTE_CLOSES_LABEL}.</p>
             <button type="button" id="vote-change" class="mt-2 py-2 font-semibold text-ocean-700 underline hover:text-ocean-500">Change my vote</button>
           </div>
+
+          {OTHER_IDEAS.length > 0 && (
+            <section aria-labelledby="other-ideas" class="mt-12">
+              <h2 id="other-ideas" class="font-display font-extrabold text-2xl text-ocean-800 mb-2">Other ideas we got</h2>
+              <p class="text-ocean-700 leading-relaxed mb-4">Thanks for every idea. Here’s why these didn’t make the ballot.</p>
+              <ul class="divide-y divide-sand-300 border-y border-sand-300">
+                {OTHER_IDEAS.map(({ name, reason }) => (
+                  <li class="py-3">
+                    <span class="block font-semibold text-ocean-800 break-words">{name}</span>
+                    <span class="block text-ocean-600 leading-snug">{reason}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <p class="mt-8 text-sm text-ocean-600 leading-relaxed">
             This is ranked choice voting. If your first pick is out of the running, your vote moves to your second, then your third. We count votes without names. The vote guides the decision, but the final call is ours. A name has to be available, which means no other league is using it, there’s no trademark problem, and we can get the website.
