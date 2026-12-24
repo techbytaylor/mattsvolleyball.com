@@ -1,0 +1,22 @@
+---
+// The league shirt outline shared by the contest graphics. Drawn in a 460×400
+// box; place it inside an <svg>.
+interface Props {
+  fill?: string;
+  collar?: string;
+  seams?: string;
+}
+const { fill = '#F7F6F3', collar = '#DAD8D2', seams = '#C2BFB8' } = Astro.props;
+---
+
+<g stroke="#231F20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M142 52 C158 84 232 84 248 52 L292 68 Q304 72 311 83 L366 168 L312 204 L288 172 L292 366 Q195 382 98 366 L102 172 L78 204 L24 168 L79 83 Q86 72 98 68 Z" fill={fill} />
+  <path d="M142 52 C158 84 232 84 248 52 L236 48 C222 66 168 66 154 48 Z" fill={collar} />
+  <g fill="none" stroke={seams} stroke-width="4">
+    <path d="M104 178 Q110 150 102 124" />
+    <path d="M286 178 Q280 150 288 124" />
+    <path d="M36 160 L84 192" />
+    <path d="M354 160 L306 192" />
+    <path d="M104 350 Q195 364 286 350" />
+  </g>
+</g>

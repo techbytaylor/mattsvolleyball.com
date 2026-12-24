@@ -1,0 +1,64 @@
+---
+// A ballot name printed on the league shirt, the same shirt the contest
+// graphic shows with "Name goes here". Decorative: the name is also in text.
+import ShirtBody from './ShirtBody.astro';
+
+interface Props {
+  name: string;
+  /** Picks the shirt colour, so the ballot shows a mix. */
+  index?: number;
+  class?: string;
+}
+const { name, index = 0, class: className } = Astro.props;
+
+const SUFFIX = /\s+(volleyball co\.?|volleyball club|league)$/i;
+const suffix = name.match(SUFFIX)?.[1] ?? '';
+const main = (suffix ? name.slice(0, -suffix.length) : name).trim().toUpperCase().replace(/’/g, "'");
+
+const WIDTH = 160;
+const HEIGHT = 150;
+const GAP = 6;
+// Montserrat Black capitals run about 0.74em wide.
+const fit = (text: string, max: number) => Math.min(max, WIDTH / (text.length * 0.74));
+const suffixText = suffix.toUpperCase();
+const SPACING = 2;
+const suffixSize = suffix ? Math.min(17, (WIDTH - SPACING * suffixText.length) / (suffixText.length * 0.7)) : 0;
+const suffixRoom = suffix ? suffixSize + 10 : 0;
+
+// Every way to split the words into one to three lines; keep the one that
+// prints biggest while fitting the chest.
+const words = main.split(/\s+/);
+let best = { lines: [main], sizes: [fit(main, 50)], score: 0 };
+const splits = (rest: string[], left: number): string[][] =>
+  left === 1 ? [[rest.join(' ')]] : rest.flatMap((_, i) => i === 0 ? [] : splits(rest.slice(i), left - 1).map((tail) => [rest.slice(0, i).join(' '), ...tail]));
+for (let count = 1; count <= Math.min(3, words.length); count++) {
+  for (const lines of count === 1 ? [[main]] : splits(words, count)) {
+    let sizes = lines.map((line) => fit(line, 50));
+    const height = sizes.reduce((a, b) => a + b, 0) + GAP * (lines.length - 1) + suffixRoom;
+    if (height > HEIGHT) sizes = sizes.map((size) => (size * (HEIGHT - suffixRoom - GAP * (lines.length - 1))) / (height - suffixRoom - GAP * (lines.length - 1)));
+    const score = Math.min(...sizes);
+    if (score > best.score) best = { lines, sizes, score };
+  }
+}
+const { lines, sizes } = best;
+const total = sizes.reduce((a, b) => a + b, 0) + GAP * (lines.length - 1) + suffixRoom;
+let y = 190 - total / 2;
+
+const PALETTE = [
+  { fill: '#F7F6F3', collar: '#DAD8D2', seams: '#C2BFB8', ink: '#BB4430' },
+  { fill: '#231F20', collar: '#3A3536', seams: '#4A4546', ink: '#F7F6F3' },
+  { fill: '#BB4430', collar: '#9E3826', seams: '#D1705F', ink: '#F7F6F3' },
+];
+const colors = PALETTE[index % PALETTE.length];
+---
+
+<svg viewBox="16 40 358 340" class={className} aria-hidden="true" focusable="false">
+  <ShirtBody fill={colors.fill} collar={colors.collar} seams={colors.seams} />
+  <g fill={colors.ink} font-family="'Montserrat Variable', Montserrat, sans-serif" text-anchor="middle">
+    {lines.map((line, i) => {
+      y += sizes[i] + (i ? GAP : 0);
+      return <text x="195" y={y} font-size={sizes[i]} font-weight="900">{line}</text>;
+    })}
+    {suffix && <text x="195" y={y + suffixSize + 10} font-size={suffixSize} font-weight="800" letter-spacing={SPACING}>{suffixText}</text>}
+  </g>
+</svg>

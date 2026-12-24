@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import WaveDivider from '../components/WaveDivider.astro';
 import { Check } from '@lucide/astro';
 import { BUILD_NOW } from '../lib/seasonConfig';
+import NameShirt from '../components/NameShirt.astro';
 import { FINALISTS, NAME_VOTE, OTHER_IDEAS, VOTE_CLOSES_LABEL, finalistId, voteState } from '../lib/nameVote';
 
 // Rank up to three finalists for the league's new name. Voting needs a personal
@@ -41,6 +42,15 @@ const subtitle = {
 
       {state === 'open' && (
         <Fragment>
+          <section aria-labelledby="good-name" class="mb-8">
+            <h2 id="good-name" class="font-display font-extrabold text-xl text-ocean-800 mb-3">A good name is</h2>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-2 text-ocean-700 font-semibold">
+              {['One of a kind', 'Easy to search', 'Easy to say as a website', 'Not used by anyone else'].map((point) => (
+                <li class="flex items-start gap-2"><Check class="w-5 h-5 shrink-0 mt-0.5 text-coral-600" aria-hidden="true" />{point}</li>
+              ))}
+            </ul>
+          </section>
+
           <p id="vote-note" class="text-lg text-ocean-700 leading-relaxed mb-6" role="status">
             To vote, open the link we emailed you. Don’t have one? Enter your email and we’ll send it.
           </p>
@@ -61,7 +71,7 @@ const subtitle = {
 
           <form id="vote-form" novalidate>
             <ul id="vote-names" class="space-y-3" aria-label="Names to vote for">
-              {FINALISTS.map((finalist) => {
+              {FINALISTS.map((finalist, index) => {
                 const id = finalistId(finalist);
                 return (
                   <li>
@@ -76,13 +86,14 @@ const subtitle = {
                       class="group w-full flex items-start gap-4 text-left bg-white rounded-lg border-2 border-sand-300 p-4 sm:p-5 transition-colors enabled:hover:border-ocean-500 aria-pressed:border-ocean-700 enabled:aria-pressed:hover:border-ocean-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ocean-600"
                     >
                       <span aria-hidden="true" class="badge shrink-0 w-11 h-11 rounded-full border-2 border-sand-400 flex items-center justify-center font-display font-black text-xl text-white group-disabled:hidden group-aria-pressed:bg-coral-500 group-aria-pressed:border-coral-500"></span>
-                      <span class="min-w-0 pt-1.5 group-disabled:pt-0">
+                      <span class="min-w-0 flex-1 pt-1.5 group-disabled:pt-0">
                         <span id={`${id}-place`} class="sr-only"></span>
                         <span id={`${id}-name`} class="block font-display font-extrabold text-xl sm:text-2xl leading-tight text-ocean-800 break-words">{finalist.name}</span>
                         <span id={`${id}-slogans`} class="block mt-1.5 space-y-1 text-ocean-600 leading-snug">
                           {finalist.slogans.map((slogan) => <span class="block break-words">{slogan}</span>)}
                         </span>
                       </span>
+                      <NameShirt name={finalist.name} index={index} class="shrink-0 w-28 sm:w-36 h-auto" />
                     </button>
                   </li>
                 );

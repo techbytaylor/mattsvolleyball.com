@@ -1,6 +1,8 @@
 ---
 // The contest graphic: a blank league shirt waiting for a name, with the prize
 // ticket tucked behind it. Text uses the site's display font.
+import ShirtBody from './ShirtBody.astro';
+
 interface Props {
   class?: string;
 }
@@ -8,18 +10,7 @@ const { class: className } = Astro.props;
 ---
 
 <svg viewBox="0 0 460 400" class={className} role="img" aria-label="A blank shirt that says Name goes here, with a ticket for a free season">
-  <!-- Shirt -->
-  <g stroke="#231F20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M142 52 C158 84 232 84 248 52 L292 68 Q304 72 311 83 L366 168 L312 204 L288 172 L292 366 Q195 382 98 366 L102 172 L78 204 L24 168 L79 83 Q86 72 98 68 Z" fill="#F7F6F3" />
-    <path d="M142 52 C158 84 232 84 248 52 L236 48 C222 66 168 66 154 48 Z" fill="#DAD8D2" />
-    <g fill="none" stroke="#C2BFB8" stroke-width="4">
-      <path d="M104 178 Q110 150 102 124" />
-      <path d="M286 178 Q280 150 288 124" />
-      <path d="M36 160 L84 192" />
-      <path d="M354 160 L306 192" />
-      <path d="M104 350 Q195 364 286 350" />
-    </g>
-  </g>
+  <ShirtBody />
   <!-- The missing name -->
   <rect x="122" y="128" width="146" height="132" rx="6" fill="none" stroke="#BB4430" stroke-width="3.5" stroke-dasharray="9 8" />
   <g fill="#BB4430" font-family="'Montserrat Variable', Montserrat, sans-serif" font-weight="900" text-anchor="middle">
