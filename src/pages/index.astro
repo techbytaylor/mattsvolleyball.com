@@ -2,7 +2,9 @@
 import RegistrationAction from '../components/RegistrationAction.astro';
 import Layout from '../layouts/Layout.astro';
 import WaveDivider from '../components/WaveDivider.astro';
-import NameContestHero from '../components/NameContestHero.astro';
+import PromoHero from '../components/PromoHero.astro';
+import ContestShirt from '../components/ContestShirt.astro';
+import VoteShirts from '../components/VoteShirts.astro';
 import HomeChampions from '../components/HomeChampions.astro';
 import UpcomingGames from '../components/UpcomingGames.astro';
 import FindYourNight from '../components/FindYourNight.astro';
@@ -11,7 +13,7 @@ import { getRegistrationData, formatDate, formatFullDate } from '../lib/registra
 import { BUILD_NOW, UPCOMING_SEASON_ID, UPCOMING_SEASON_LABEL, UPCOMING_REG_OPEN_DATETIME, UPCOMING_SEASON_START_LABEL, UPCOMING_REGULAR_SEASON_WEEKS, HAS_UPCOMING_SEASON_STARTED, hasEtDatetimePassed, NEXT_NEXT_SEASON_LABEL, ACTIVE_SEASON_LABEL, IS_OFFSEASON, springSeasonAt } from '../lib/seasonConfig';
 import { Beer, UtensilsCrossed, Umbrella, Music, Volleyball } from '@lucide/astro';
 import { GROUPME_MAIN_URL, GROUPME_ICON_PATH } from '../lib/community';
-import { homePromo } from '../lib/homePromo';
+import { NAME_CONTEST_COPY, NAME_VOTE_COPY, homePromo } from '../lib/homePromo';
 
 const champions = await getChampions();
 const { seasonLabel, regStatus, seasonDates, earliestOpen, hasOpenRegistration, openRegDay, openRegNextClose, openRegAllOpen, openRegCloseDatesDiffer, regCards, registrationKnown } = await getRegistrationData({ preferredSeasonId: UPCOMING_SEASON_ID });
@@ -69,9 +71,10 @@ const spring = springSeasonAt();
 const offseasonPromo = `${UPCOMING_SEASON_LABEL} is a wrap. Leagues return the week of ${spring.startLabel}.`;
 const offseasonSignupNote = `Sign-ups open in ${spring.signupsMonth}`;
 // The off-season hero belongs to the "Name the League" contest while submissions
-// are open, then goes back to spring. Registration always outranks the contest.
+// are open, then to the name vote, then goes back to spring. Registration always
+// outranks both.
 // One rule for the page and for /hero.json, which the app reads: homePromo.
-const showNameContest = homePromo(BUILD_NOW) !== null;
+const promo = homePromo(BUILD_NOW);
 const heroDatesText = IS_OFFSEASON
   ? `${offseasonSignupNote} · Join the GroupMe to hear first.`
   : HAS_UPCOMING_SEASON_STARTED
@@ -81,13 +84,18 @@ const heroDatesText = IS_OFFSEASON
 
 <Layout title="Matt's Volleyball | Coed Sand Volleyball in Lake Norman">
   <!-- Hero -->
-  {showNameContest ? (
-    <NameContestHero href="/name-the-league/">
+  {promo ? (
+    <PromoHero copy={promo.kind === 'name-vote' ? NAME_VOTE_COPY : NAME_CONTEST_COPY} href={promo.action.path}>
+      <Fragment slot="art">
+        {promo.kind === 'name-vote'
+          ? <VoteShirts class="w-full max-w-[17rem] sm:max-w-sm md:max-w-md mx-auto h-auto" />
+          : <ContestShirt class="w-full max-w-[17rem] sm:max-w-sm md:max-w-md mx-auto h-auto" />}
+      </Fragment>
       <a slot="actions" href={GROUPME_MAIN_URL} target="_blank" rel="noopener noreferrer" data-cta-type="join-groupme" class="inline-block text-center border-2 border-white hover:bg-coral-600 text-white font-bold text-xl py-4 px-8 rounded-lg transition-colors">
         Join the GroupMe
       </a>
       <p class="mt-6">{spring.label} starts the week of {spring.startLabel}. {offseasonSignupNote}.</p>
-    </NameContestHero>
+    </PromoHero>
   ) : (
   <section class="relative overflow-hidden bg-gradient-to-br from-ocean-600 via-ocean-700 to-ocean-800 text-white">
     <div class="absolute inset-0 opacity-10" aria-hidden="true">

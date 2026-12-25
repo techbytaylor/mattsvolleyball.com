@@ -60,6 +60,7 @@ export const OTHER_IDEAS: OtherIdea[] = [];
 export const VOTE_CLOSES_LABEL = new Date(`${NAME_VOTE.closesAt.slice(0, 10)}T12:00:00Z`)
   .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
+export const VOTE_PAGE_PATH = '/vote/';
 export const NAME_VOTE_PREFIX = 'name-vote:';
 /** KV key for the JSON list of voter ids that belong to last year's players. */
 export const PLAYER_IDS_KEY = 'vote-player-ids';

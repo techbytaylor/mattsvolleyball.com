@@ -1,0 +1,29 @@
+---
+// The name vote graphic: three league shirts numbered 1, 2 and 3, for ranking
+// your top three. Numbers, not names, so no finalist gets a head start.
+//
+// public/images/vote-shirts.png is this drawing for the app, which can't draw
+// it itself. Export it again if this changes.
+import ShirtBody from './ShirtBody.astro';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+// Back to front, so the first pick sits on top.
+const shirts = [
+  { place: '2', transform: 'translate(2 26) scale(0.68) rotate(-9 195 210)', fill: '#231F20', collar: '#3A3536', seams: '#4A4546', ink: '#F7F6F3' },
+  { place: '3', transform: 'translate(293 26) scale(0.68) rotate(9 195 210)', fill: '#231F20', collar: '#3A3536', seams: '#4A4546', ink: '#F7F6F3' },
+  { place: '1', transform: 'translate(104 66) scale(0.9)', fill: undefined, collar: undefined, seams: undefined, ink: '#BB4430' },
+];
+---
+
+<svg viewBox="0 0 560 420" class={className} role="img" aria-label="Three league shirts numbered 1, 2 and 3">
+  {shirts.map(({ place, transform, fill, collar, seams, ink }) => (
+    <g transform={transform}>
+      <ShirtBody fill={fill} collar={collar} seams={seams} />
+      <text x="195" y="256" fill={ink} font-size="170" font-family="'Montserrat Variable', Montserrat, sans-serif" font-weight="900" text-anchor="middle">{place}</text>
+    </g>
+  ))}
+</svg>
